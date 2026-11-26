@@ -1,57 +1,94 @@
 # FantaD
 
-App mobile di fantacalcio per la Serie D (Android e iOS), sviluppata dal team FantaD per il corso universitario. Consegna: 9 dicembre 2026.
+FantaD è un'app mobile di fantacalcio dedicata alla Serie D, per Android e iOS. Ogni utente può creare una lega, invitare gli amici e sfidarsi giornata dopo giornata: si compila la scheda sulle partite scelte, il punteggio viene calcolato in base al regolamento della lega e la classifica si aggiorna. Ognuno può anche scegliere la propria squadra del cuore.
+
+Progetto del team FantaD, da consegnare il 9 dicembre 2026.
 
 ## Tecnologie
 
-- App: Expo (React Native)
+- App: Expo (React Native), con TypeScript
 - Backend e database: Supabase (PostgreSQL)
 
-## Struttura della repository
-
-Segue l'architettura a tre livelli dell'SDD: Interfacce, Applicazione, Persistenza.
+## Cartelle
 
 | Cartella | Contenuto |
 |---|---|
-| `app/` | L'app Expo. Le GUI, una cartella per sottosistema in `app/src/` |
-| `supabase/functions/` | Controller, Service e DAO, una cartella per sottosistema |
-| `supabase/migrations/` | Le modifiche allo schema del database |
-| `supabase/tests/` | Test del database (pgTAP) |
-| `docs/` | RAD, SDD e documenti di progetto |
+| `app/` | L'app Expo |
+| `supabase/` | Backend e database |
+| `docs/` | Documenti di progetto (RAD, SDD, verbali, guide) |
 
-Sottosistemi: `account`, `leghe`, `schede`, `punteggi`, `dati-sportivi`, `notifiche`, `admin`.
+## Primo avvio
 
-Nel codice i pezzi di ogni sottosistema hanno i nomi dell'SDD, per esempio `LegheGUI`, `LegheController`, `LegheService`, `LegheDAO`.
+Ti servono [Git](https://git-scm.com) e Node 22.
 
-## Come far partire l'app
-
-Serve Node 22 (la versione è nel file `.nvmrc`; con nvm basta `nvm use`).
+**1. Scarica il progetto**
 
 ```bash
 git clone https://github.com/fonzorandy03/Fanta_D.git
 cd Fanta_D/app
-cp .env.example .env     # poi inserisci i valori che ti danno i PM
 npm install
+```
+
+**2. Aggiungi il file `.env`**
+
+Chiedilo ai PM e mettilo nella cartella `app/`. Dentro ci sono due valori:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=...
+EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=...
+```
+
+**3. Avvia l'app** (sempre dalla cartella `app/`)
+
+```bash
 npx expo start
+```
+
+Scansiona il codice QR con Expo Go sul telefono, oppure premi `a` per l'emulatore Android o `i` per il simulatore iOS (solo su Mac).
+
+L'app è già collegata al database. Non serve installare altro.
+
+## Scaricare gli aggiornamenti
+
+Dalla cartella `Fanta_D`:
+
+```bash
+git switch main
+git pull
+cd app
+npm install
 ```
 
 ## Come si lavora
 
-1. Ogni story del Product Backlog è una issue (`US_FD_nn`).
-2. Si lavora su un ramo con il nome della story, per esempio `US_FD_05-modifica-profilo`. Non si fa mai push su `main`.
-3. Si apre una pull request. Il titolo inizia con l'ID della story.
-4. Una pull request si unisce a `main` solo con la CI verde e l'approvazione di un compagno.
-5. Nessuna chiave, password o token nella repository. Mai. I valori veri si passano ai compagni in privato.
+1. Crea un ramo per la tua story, per esempio `US_FD_05-modifica-profilo`. Su `main` non si fa push.
+2. Prima di caricare il lavoro, controlla dalla cartella `app/`:
+   ```bash
+   npm run lint
+   npm run typecheck
+   npm test
+   ```
+3. Carica il ramo e apri una pull request. Il titolo inizia con l'ID della story.
+4. La pull request si unisce a `main` quando i controlli automatici sono verdi e un compagno l'ha approvata.
 
-## Test
+## Database
 
-I test sono per livello dell'SDD:
+Il database è **uno solo, comune a tutti**. Nel codice si usa così:
 
-| Livello | Strumento | Stato |
-|---|---|---|
-| Schermate (GUI) | Jest e React Native Testing Library | Pronto: dalla cartella `app/` si lancia `npm test`. I test stanno in `app/__tests__/` |
-| Controller, Service e DAO | `deno test` | Da configurare con la prima Edge Function |
-| Database e permessi (RLS) | pgTAP, con `supabase test db` | Da configurare con il primo schema |
-| App intera | A mano, con i casi scritti | Esiti nel foglio dei test |
+```ts
+import { supabase } from '@/lib/supabase';
+```
 
-Prima di aprire una pull request, dalla cartella `app/`: `npm run lint` e `npm test`.
+Per creare o modificare le tabelle si scrive una **migrazione** (un file SQL). Non si cambiano mai a mano dal pannello di Supabase.
+
+1. Dalla cartella `Fanta_D` crea il file:
+   ```bash
+   npm install
+   npx supabase migration new nome_della_modifica
+   ```
+2. Scrivi l'SQL nel file creato in `supabase/migrations/`. In ogni tabella attiva la Row Level Security e scrivi le regole di accesso.
+3. Apri la pull request. Dopo il merge su `main`, la modifica arriva sul database comune.
+
+Un file già unito a `main` non si modifica: se ne crea uno nuovo.
+
+**Consigliato:** prova la migrazione prima della pull request. Con [Docker](https://www.docker.com/products/docker-desktop/) avviato: `npx supabase start`, poi `npx supabase db reset`.
