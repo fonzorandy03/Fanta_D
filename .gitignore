@@ -1,0 +1,19 @@
+# dipendenze e build
+node_modules/
+.expo/
+dist/
+web-build/
+
+# segreti: non vanno mai nella repository
+.env
+.env.*
+!.env.example
+
+# Supabase locale
+supabase/.temp/
+supabase/.branches/
+
+# sistema e editor
+.DS_Store
+*.log
+.idea/
