@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/img/logo.png" alt="FantaD" width="360">
+</p>
+
 # FantaD
 
 FantaD è un'app mobile di fantacalcio dedicata alla Serie D, per Android e iOS. Ogni utente può creare una lega, invitare gli amici e sfidarsi giornata dopo giornata: si compila la scheda sulle partite scelte, il punteggio viene calcolato in base al regolamento della lega e la classifica si aggiorna. Ognuno può anche scegliere la propria squadra del cuore.
