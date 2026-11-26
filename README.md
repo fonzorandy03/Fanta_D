@@ -25,6 +25,8 @@ Nel codice i pezzi di ogni sottosistema hanno i nomi dell'SDD, per esempio `Legh
 
 ## Come far partire l'app
 
+Serve Node 22 (la versione è nel file `.nvmrc`; con nvm basta `nvm use`).
+
 ```bash
 git clone https://github.com/fonzorandy03/Fanta_D.git
 cd Fanta_D/app
@@ -43,4 +45,13 @@ npx expo start
 
 ## Test
 
-I test sono per livello dell'SDD: Jest e React Native Testing Library per le schermate, `deno test` per Controller, Service e DAO, pgTAP per il database. Si configurano nello Sprint 1.
+I test sono per livello dell'SDD:
+
+| Livello | Strumento | Stato |
+|---|---|---|
+| Schermate (GUI) | Jest e React Native Testing Library | Pronto: dalla cartella `app/` si lancia `npm test`. I test stanno in `app/__tests__/` |
+| Controller, Service e DAO | `deno test` | Da configurare con la prima Edge Function |
+| Database e permessi (RLS) | pgTAP, con `supabase test db` | Da configurare con il primo schema |
+| App intera | A mano, con i casi scritti | Esiti nel foglio dei test |
+
+Prima di aprire una pull request, dalla cartella `app/`: `npm run lint` e `npm test`.
