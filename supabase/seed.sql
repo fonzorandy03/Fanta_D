@@ -1,0 +1,2 @@
+-- Dati di prova per il database locale, caricati da `npx supabase db reset`.
+-- Si compila quando ci saranno le tabelle.
