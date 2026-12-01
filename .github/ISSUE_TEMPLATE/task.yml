@@ -1,0 +1,59 @@
+name: Task
+description: Un task = un caso d'uso = un'issue, un branch, una PR piccola
+title: "UCNN – [nome]"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Prima di iniziare**
+        - Il branch si chiama `ucNN-nome`.
+        - Il piano va approvato prima di scrivere codice.
+        - Apri una sola PR, piccola.
+
+  - type: input
+    id: caso-uso
+    attributes:
+      label: Caso d'uso
+      description: Codice e nome.
+      placeholder: "UC03 – Classifica"
+    validations:
+      required: true
+
+  - type: textarea
+    id: documenti
+    attributes:
+      label: Documenti da usare come specifica
+      description: Un percorso per riga. Solo quelli utili.
+      placeholder: "- [percorso del documento]"
+    validations:
+      required: true
+
+  - type: textarea
+    id: ambito
+    attributes:
+      label: Ambito
+      description: File e funzioni da toccare, e cosa NON toccare.
+      placeholder: |
+        Da toccare: [file e funzioni]
+        Da NON toccare: [file e funzioni]
+    validations:
+      required: true
+
+  - type: textarea
+    id: verifica
+    attributes:
+      label: Verifica
+      description: Test frame da coprire (TF01–TFnn) e file in docs/test/.
+      placeholder: |
+        Test frame: TF01–TF[nn]
+        File di test: docs/test/[nome file]
+    validations:
+      required: true
+
+  - type: textarea
+    id: note
+    attributes:
+      label: Note e dipendenze
+      description: Facoltativo. Per esempio, altri task da completare prima.
+    validations:
+      required: false
