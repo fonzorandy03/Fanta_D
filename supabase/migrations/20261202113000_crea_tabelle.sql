@@ -81,7 +81,7 @@ create table public.partita (
   unique (numero_giornata, squadra_casa_id)
 );
 
--- Gol e ammonizioni di un calciatore in una partita (relazione Prestazione)
+-- Gol e ammonizioni di un calciatore in una partita (associazione Prestazione: Calciatore (0,n) - Partita (0,n))
 create table public.prestazione (
   partita_id    integer not null references public.partita(id) on delete cascade,
   calciatore_id integer not null references public.calciatore(id) on delete restrict,
@@ -164,8 +164,8 @@ create table public.giornata_di_lega (
   unique (id, lega_id)          -- serve alla chiave esterna doppia della scheda
 );
 
--- Partite scelte per una giornata di lega (relazione Segue)
-create table public.giornata_partita (
+-- Partite scelte per una giornata di lega (associazione Selezione: GiornataDiLega (1,n) - Partita (0,n))
+create table public.selezione (
   giornata_id uuid not null references public.giornata_di_lega(id) on delete cascade,
   partita_id  integer not null references public.partita(id) on delete restrict,
   primary key (giornata_id, partita_id)
@@ -197,15 +197,15 @@ create table public.scheda_di_giornata (
     references public.partecipazione (id, lega_id) on delete cascade,
   -- Pertinenza: la partita è tra quelle selezionate nella giornata (Selezione)
   foreign key (giornata_id, partita_id)
-    references public.giornata_partita (giornata_id, partita_id) on delete cascade,
+    references public.selezione (giornata_id, partita_id) on delete cascade,
   -- pronostico completo o assente
   check ((gol_casa_pronostico is null) = (gol_ospite_pronostico is null)),
   -- una scheda salvata ha sempre il pronostico
   check (stato <> 'salvata' or gol_casa_pronostico is not null)
 );
 
--- Calciatori schierati in una scheda (relazione Schiera, al massimo 5)
-create table public.scheda_calciatore (
+-- Calciatori schierati in una scheda (associazione Schieramento: Scheda (0,5) - Calciatore (0,n))
+create table public.schieramento (
   scheda_id     uuid not null references public.scheda_di_giornata(id) on delete cascade,
   calciatore_id integer not null references public.calciatore(id) on delete restrict,
   primary key (scheda_id, calciatore_id)
@@ -245,11 +245,11 @@ create index prestazione_calciatore_idx      on public.prestazione (calciatore_i
 create index lega_girone_idx                 on public.lega (girone_id);
 create index partecipazione_lega_idx         on public.partecipazione (lega_id);
 create index invito_destinatario_idx         on public.invito (destinatario_id);
-create index giornata_partita_partita_idx    on public.giornata_partita (partita_id);
+create index selezione_partita_idx    on public.selezione (partita_id);
 create index scheda_partecipazione_idx       on public.scheda_di_giornata (partecipazione_id);
 create index scheda_lega_idx                 on public.scheda_di_giornata (lega_id);
-create index scheda_giornata_partita_idx     on public.scheda_di_giornata (giornata_id, partita_id);
-create index scheda_calciatore_calciatore_idx on public.scheda_calciatore (calciatore_id);
+create index scheda_selezione_idx            on public.scheda_di_giornata (giornata_id, partita_id);
+create index schieramento_calciatore_idx on public.schieramento (calciatore_id);
 create index notifica_utente_idx             on public.notifica (utente_id);
 create index segnalazione_utente_idx         on public.segnalazione (utente_id);
 
@@ -423,9 +423,9 @@ alter table public.regolamento        enable row level security;
 alter table public.partecipazione     enable row level security;
 alter table public.invito             enable row level security;
 alter table public.giornata_di_lega   enable row level security;
-alter table public.giornata_partita   enable row level security;
+alter table public.selezione   enable row level security;
 alter table public.scheda_di_giornata enable row level security;
-alter table public.scheda_calciatore  enable row level security;
+alter table public.schieramento  enable row level security;
 alter table public.notifica           enable row level security;
 alter table public.segnalazione       enable row level security;
 
@@ -561,7 +561,7 @@ create policy "invito: il presidente annulla o rifiuta"
   with check (public.e_presidente(lega_id) and stato in ('annullato', 'rifiutato'));
 
 -- ---------------------------------------------------------------------
--- giornata_di_lega e giornata_partita
+-- giornata_di_lega e selezione
 -- ---------------------------------------------------------------------
 create policy "giornata: i partecipanti leggono"
   on public.giornata_di_lega for select to authenticated
@@ -572,15 +572,15 @@ create policy "giornata: il presidente gestisce"
   using (public.e_presidente(lega_id))
   with check (public.e_presidente(lega_id));
 
-create policy "giornata_partita: i partecipanti leggono"
-  on public.giornata_partita for select to authenticated
+create policy "selezione: i partecipanti leggono"
+  on public.selezione for select to authenticated
   using (exists (
     select 1 from public.giornata_di_lega g
     where g.id = giornata_id and public.e_partecipante(g.lega_id)
   ));
 
-create policy "giornata_partita: il presidente gestisce"
-  on public.giornata_partita for all to authenticated
+create policy "selezione: il presidente gestisce"
+  on public.selezione for all to authenticated
   using (exists (
     select 1 from public.giornata_di_lega g
     where g.id = giornata_id and public.e_presidente(g.lega_id)
@@ -591,7 +591,7 @@ create policy "giornata_partita: il presidente gestisce"
   ));
 
 -- ---------------------------------------------------------------------
--- scheda_di_giornata e scheda_calciatore
+-- scheda_di_giornata e schieramento
 -- Le schede sono create e valutate dalle funzioni del sistema.
 -- ---------------------------------------------------------------------
 create policy "scheda: proprietario e presidente leggono"
@@ -618,12 +618,12 @@ create policy "scheda: il proprietario compila finché non è chiusa"
                 where p.id = partecipazione_id and p.utente_id = (select auth.uid()))
   );
 
-create policy "scheda_calciatore: chi vede la scheda vede i calciatori"
-  on public.scheda_calciatore for select to authenticated
+create policy "schieramento: chi vede la scheda vede i calciatori"
+  on public.schieramento for select to authenticated
   using (exists (select 1 from public.scheda_di_giornata s where s.id = scheda_id));
 
-create policy "scheda_calciatore: il proprietario schiera"
-  on public.scheda_calciatore for insert to authenticated
+create policy "schieramento: il proprietario schiera"
+  on public.schieramento for insert to authenticated
   with check (exists (
     select 1
     from public.scheda_di_giornata s
@@ -631,8 +631,8 @@ create policy "scheda_calciatore: il proprietario schiera"
     where s.id = scheda_id and s.stato <> 'chiusa' and p.utente_id = (select auth.uid())
   ));
 
-create policy "scheda_calciatore: il proprietario toglie"
-  on public.scheda_calciatore for delete to authenticated
+create policy "schieramento: il proprietario toglie"
+  on public.schieramento for delete to authenticated
   using (exists (
     select 1
     from public.scheda_di_giornata s
