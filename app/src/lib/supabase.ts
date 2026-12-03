@@ -1,6 +1,6 @@
 // Client Supabase condiviso: tutta l'app importa questo oggetto.
 // Esempio: import { supabase } from '@/lib/supabase';
-import 'expo-sqlite/localStorage/install';
+import './installAuthStorage';
 import { createClient } from '@supabase/supabase-js';
 import { AppState } from 'react-native';
 
