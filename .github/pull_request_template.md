@@ -4,9 +4,13 @@ US_FD_
 
 Closes #[N]
 
-## Caso d'uso implementato
+## Cosa cambia
 
-[UCNN – nome]
+<!-- Due righe: cosa fa questa pull request -->
+
+## User story implementata
+
+[US_FD_NN Nome]
 
 ## Documenti usati come specifica
 

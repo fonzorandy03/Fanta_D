@@ -1,0 +1,55 @@
+name: Bug
+description: Segnala un problema dell'app
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: contesto
+    attributes:
+      label: Cosa stavi facendo
+      description: La schermata e l'azione che stavi compiendo.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: dispositivo
+    attributes:
+      label: Dispositivo
+      options:
+        - Android
+        - iOS
+        - Web
+    validations:
+      required: true
+
+  - type: textarea
+    id: comportamento
+    attributes:
+      label: Cosa è successo
+      description: Cosa è successo e cosa ti aspettavi.
+    validations:
+      required: true
+
+  - type: textarea
+    id: passi
+    attributes:
+      label: Passi per riprodurlo
+      placeholder: |
+        1. …
+        2. …
+        3. …
+    validations:
+      required: true
+
+  - type: textarea
+    id: errore
+    attributes:
+      label: Errore o screenshot
+      description: Il messaggio d'errore completo, oppure trascina qui lo screenshot.
+    validations:
+      required: true
+
+  - type: markdown
+    attributes:
+      value: |
+        Se hai committato per sbaglio una chiave o un file `.env`, avvisa subito i PM: la chiave va cambiata.

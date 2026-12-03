@@ -1,21 +1,21 @@
 name: Task
-description: Un task = un caso d'uso = un'issue, un branch, una PR piccola
-title: "UCNN – [nome]"
+description: Un task = una user story = un'issue, un branch, una PR piccola
+title: "US_FD_NN Nome"
 body:
   - type: markdown
     attributes:
       value: |
         **Prima di iniziare**
-        - Il branch si chiama `ucNN-nome`.
+        - Il branch si chiama `US_FD_NN-descrizione` (o `TK_FD_NN-descrizione` per le card tecniche), per esempio `US_FD_05-modifica-profilo`.
         - Il piano va approvato prima di scrivere codice.
         - Apri una sola PR, piccola.
 
   - type: input
-    id: caso-uso
+    id: user-story
     attributes:
-      label: Caso d'uso
-      description: Codice e nome.
-      placeholder: "UC03 – Classifica"
+      label: User story
+      description: ID e nome della US_FD_NN (o TK_FD_NN per le card tecniche).
+      placeholder: "US_FD_05 Modifica profilo"
     validations:
       required: true
 
@@ -43,10 +43,10 @@ body:
     id: verifica
     attributes:
       label: Verifica
-      description: Test frame da coprire (TF01–TFnn) e file in docs/test/.
+      description: "Test frame da coprire (TF01–TFnn) e file di test. Cartelle: app/__tests__/ (Jest), supabase/tests/database/ (pgTAP), supabase/functions/<modulo>/ (deno test)."
       placeholder: |
         Test frame: TF01–TF[nn]
-        File di test: docs/test/[nome file]
+        File di test: [percorso del file di test]
     validations:
       required: true
 
