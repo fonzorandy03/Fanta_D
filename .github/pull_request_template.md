@@ -41,7 +41,7 @@ TF01–TF[nn]
 - [ ] La PR è piccola e contiene solo i file del task
 - [ ] Non ci sono chiavi o file `.env`
 - [ ] So spiegare il codice
-- [ ] Ho eseguito i casi di test del mio caso d'uso e l'esito è nel foglio dei test
+- [ ] Ho eseguito i casi di test della mia user story e l'esito è nel foglio dei test
 - [ ] Un compagno ha rivisto e approvato la pull request (da spuntare dopo la revisione)
 
 ## Checklist del revisore
@@ -52,5 +52,5 @@ Spunta ogni voce dopo averla controllata.
 - [ ] Ci sono nuove librerie in `package.json`?
 - [ ] Ci sono nomi nuovi rispetto ai documenti?
 - [ ] C'è un test per ogni frame e i test esistenti non sono stati modificati?
-- [ ] Gli errori e i casi limite del caso d'uso sono gestiti?
+- [ ] Gli errori e i casi limite della user story sono gestiti?
 - [ ] Ho capito il codice?
