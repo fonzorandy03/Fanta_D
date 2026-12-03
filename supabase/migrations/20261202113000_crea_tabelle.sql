@@ -6,8 +6,11 @@
 --   1. Tabelle con chiavi, relazioni e vincoli
 --   2. Vista della classifica
 --   3. Funzioni di supporto per i permessi e per la creazione della lega
---   4. Creazione automatica del profilo alla registrazione
---   5. Row Level Security: chi può leggere e modificare cosa
+--   4. Invito per email con la funzione invia_invito
+--   5. Creazione automatica del profilo alla registrazione
+--   6. Row Level Security: chi può leggere e modificare cosa
+--
+-- I test pgTAP sono in supabase/tests/database (comando: supabase test db).
 --
 -- Le regole che coinvolgono più tabelle (5 calciatori per scheda, scheda
 -- chiusa all'inizio della partita, calcolo dei punteggi, inviti scaduti)
@@ -353,7 +356,95 @@ grant execute on function public.crea_lega(varchar, smallint, numeric, numeric, 
 
 
 -- =====================================================================
--- 5. PROFILO CREATO ALLA REGISTRAZIONE
+-- 5. INVITO PER EMAIL (FD-RF-20)
+-- Il Presidente conosce solo l'email di chi vuole invitare e la RLS gli
+-- nasconde gli altri utenti: la funzione trova il destinatario dall'email
+-- e salva l'invito con id ed email coerenti. L'email con il link viene
+-- poi inviata da una Edge Function.
+-- Dall'app: supabase.rpc('invia_invito', { p_lega_id, p_email })
+-- =====================================================================
+
+create function public.invia_invito(p_lega_id uuid, p_email varchar)
+returns uuid
+language plpgsql security definer set search_path = ''
+as $$
+declare
+  v_mittente     uuid := (select auth.uid());
+  v_destinatario public.utente%rowtype;
+  v_invito       uuid;
+begin
+  if v_mittente is null then
+    raise exception 'Utente non autenticato';
+  end if;
+
+  if not exists (
+    select 1 from public.partecipazione
+    where lega_id = p_lega_id and utente_id = v_mittente and ruolo = 'presidente'
+  ) then
+    raise exception 'Solo il Presidente della lega può invitare';
+  end if;
+
+  select * into v_destinatario
+  from public.utente
+  where lower(email) = lower(trim(p_email));
+
+  if not found then
+    raise exception 'Nessun utente registrato con questa email';
+  end if;
+
+  if v_destinatario.id = v_mittente then
+    raise exception 'Non puoi invitare te stesso';
+  end if;
+
+  if exists (
+    select 1 from public.partecipazione
+    where lega_id = p_lega_id and utente_id = v_destinatario.id
+  ) then
+    raise exception 'L''utente partecipa già alla lega';
+  end if;
+
+  if exists (
+    select 1 from public.invito
+    where lega_id = p_lega_id and destinatario_id = v_destinatario.id and stato = 'inviato'
+  ) then
+    raise exception 'C''è già un invito in attesa per questo utente';
+  end if;
+
+  insert into public.invito (lega_id, destinatario_id, email_destinatario)
+  values (p_lega_id, v_destinatario.id, v_destinatario.email)
+  returning id into v_invito;
+
+  return v_invito;
+end;
+$$;
+
+revoke execute on function public.invia_invito(uuid, varchar) from public, anon;
+grant execute on function public.invia_invito(uuid, varchar) to authenticated;
+
+-- Anche fuori dalla funzione (per esempio dal service_role) l'email
+-- dell'invito deve essere quella del destinatario.
+create function public.controlla_email_invito()
+returns trigger
+language plpgsql security definer set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1 from public.utente
+    where id = new.destinatario_id and lower(email) = lower(new.email_destinatario)
+  ) then
+    raise exception 'L''email dell''invito non corrisponde al destinatario';
+  end if;
+  return new;
+end;
+$$;
+
+create trigger prima_di_salvare_invito
+  before insert or update of destinatario_id, email_destinatario on public.invito
+  for each row execute function public.controlla_email_invito();
+
+
+-- =====================================================================
+-- 6. PROFILO CREATO ALLA REGISTRAZIONE
 -- L'app passa nome utente e squadra del cuore nella registrazione:
 --   supabase.auth.signUp({ email, password,
 --     options: { data: { nome_utente, squadra_cuore_id } } })
@@ -382,7 +473,7 @@ create trigger alla_registrazione_crea_profilo
 
 
 -- =====================================================================
--- 6. SOLO IL PRESIDENTE MODIFICA I PUNTI IN CLASSIFICA (UC-FD-08)
+-- 7. SOLO IL PRESIDENTE MODIFICA I PUNTI IN CLASSIFICA (UC-FD-08)
 -- Il partecipante può cambiare il nome della sua squadra, non i punti.
 -- =====================================================================
 
@@ -406,7 +497,7 @@ create trigger prima_di_modificare_partecipazione
 
 
 -- =====================================================================
--- 7. ROW LEVEL SECURITY
+-- 8. ROW LEVEL SECURITY
 -- Attiva su tutte le tabelle: senza una policy che lo permetta, nessuno
 -- legge o modifica niente. Le funzioni server con la chiave service_role
 -- non sono soggette alla RLS (la chiave non va mai nell'app).
@@ -457,9 +548,13 @@ create policy "utente: modifica il proprio profilo"
   using (id = (select auth.uid()))
   with check (id = (select auth.uid()));
 
-create policy "utente: l'amministratore elimina gli account"
-  on public.utente for delete to authenticated
-  using ((select public.e_amministratore()));
+-- Eliminazione di un account (FD-RF-16): non si fa da questa tabella ma
+-- su Supabase Auth, da una Edge Function con la chiave service_role:
+--   supabaseAdmin.auth.admin.deleteUser(id)
+-- La Edge Function controlla prima che chi la chiama sia amministratore
+-- (rpc('e_amministratore')). Il cascade su auth.users elimina il profilo
+-- e, a seguire, partecipazioni, schede, inviti, notifiche e segnalazioni.
+revoke delete on public.utente from authenticated;
 
 -- ---------------------------------------------------------------------
 -- Dati sportivi: tutti leggono, solo l'amministratore modifica
@@ -546,9 +641,8 @@ create policy "invito: presidente e destinatario leggono"
   on public.invito for select to authenticated
   using (public.e_presidente(lega_id) or destinatario_id = (select auth.uid()));
 
-create policy "invito: il presidente invia"
-  on public.invito for insert to authenticated
-  with check (public.e_presidente(lega_id) and stato = 'inviato');
+-- Gli inviti si creano solo con la funzione invia_invito
+revoke insert on public.invito from authenticated;
 
 create policy "invito: il destinatario risponde"
   on public.invito for update to authenticated
