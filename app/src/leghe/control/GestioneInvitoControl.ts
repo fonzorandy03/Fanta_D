@@ -1,0 +1,41 @@
+import { inviaInvitoEmail, leggiInviti, type InvitoInviato } from '@/leghe/dao/invitoDao';
+import { validaEmailInvito } from '@/leghe/validazione/emailInvito';
+
+type Esito<T> = { ok: true; dati: T } | { ok: false; errore: string };
+
+const EMAIL_NON_VALIDA = 'Inserisci un indirizzo email valido';
+const ACCESSO_NEGATO = 'Solo il Presidente della lega può invitare utenti';
+const INVIO_FALLITO = 'Impossibile inviare l’invito. Riprova più tardi.';
+
+const messaggiInvio = new Map([
+  ['email_non_valida', EMAIL_NON_VALIDA],
+  ['presidente_richiesto', ACCESSO_NEGATO],
+  ['destinatario_assente', 'Nessun utente registrato con questa email'],
+  ['invito_duplicato', 'L’utente fa già parte della lega o ha già un invito in attesa'],
+]);
+
+export const GestioneInvitoControl = {
+  async inviaInvito(idLega: string, emailDestinatario: string): Promise<Esito<string>> {
+    const email = validaEmailInvito(emailDestinatario);
+    if (!email) return { ok: false, errore: EMAIL_NON_VALIDA };
+
+    try {
+      return { ok: true, dati: await inviaInvitoEmail(idLega, email) };
+    } catch (errore) {
+      const codice = errore instanceof Error ? errore.message : '';
+      return { ok: false, errore: messaggiInvio.get(codice) ?? INVIO_FALLITO };
+    }
+  },
+
+  async elencoInviti(idLega: string): Promise<Esito<InvitoInviato[]>> {
+    try {
+      return { ok: true, dati: await leggiInviti(idLega) };
+    } catch (errore) {
+      return {
+        ok: false,
+        errore: errore instanceof Error && errore.message === 'presidente_richiesto'
+          ? ACCESSO_NEGATO : 'Impossibile caricare gli inviti. Riprova più tardi.',
+      };
+    }
+  },
+};
