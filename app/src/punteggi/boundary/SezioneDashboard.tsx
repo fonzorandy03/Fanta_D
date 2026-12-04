@@ -1,5 +1,6 @@
 // Dashboard della Home (mockup FD-MU-6, FD-RF-33): testata con saluto, prossima partita in
 // casa della squadra del cuore e posizione in classifica, poi il risultato della giornata.
+import { Image } from 'expo-image';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -48,20 +49,6 @@ function Posizione({ classifica }: { classifica: NonNullable<DashboardLega['clas
     <View style={stili.posizione}>
       <Text style={stili.numeroPosizione}>{`${classifica.posizione}°`}</Text>
       <Text style={stili.etichettaPosizione}>CLASSIFICA</Text>
-    </View>
-  );
-}
-
-/** Logo ricomposto con testo: nel progetto non c'è un'immagine adatta allo sfondo blu. */
-function Logo() {
-  return (
-    <View accessible accessibilityLabel="FantaD" style={stili.logo}>
-      <View style={stili.simbolo}>
-        <Text style={stili.letteraSimbolo}>D</Text>
-      </View>
-      <Text style={stili.nomeLogo}>
-        Fanta<Text style={stili.arancione}>D</Text>
-      </Text>
     </View>
   );
 }
@@ -125,12 +112,26 @@ function Testata({ dashboard }: { dashboard: DatiDashboard | null }) {
   return (
     <View style={[stili.testata, { paddingTop: sopra }]}>
       <View style={[stili.colonna, stili.contenutoTestata]}>
-        <Logo />
-        <View>
-          {dashboard && <Text style={stili.saluto}>{`Ciao, ${dashboard.nomeUtente}`}</Text>}
-          <Text accessibilityRole="header" style={stili.slogan}>
-            {'Il fantacalcio\ndella Serie D'}
-          </Text>
+        <Image
+          accessible
+          accessibilityLabel="FantaD"
+          source={require('@/assets/images/logo_chiaro.png')}
+          style={stili.logo}
+          contentFit="contain"
+        />
+        <View style={stili.rigaSaluto}>
+          {/* il testo prende lo spazio rimasto e va a capo: il pallone non lo copre */}
+          <View style={stili.testiSaluto}>
+            {dashboard && <Text style={stili.saluto}>{`Ciao, ${dashboard.nomeUtente}`}</Text>}
+            <Text accessibilityRole="header" style={stili.slogan}>
+              {'Il fantacalcio\ndella Serie D'}
+            </Text>
+          </View>
+          <Image
+            source={require('@/assets/images/pallone.png')}
+            style={stili.pallone}
+            contentFit="contain"
+          />
         </View>
         {dashboard && <ProssimaPartita dashboard={dashboard} />}
       </View>
@@ -295,20 +296,10 @@ const stili = StyleSheet.create({
     backgroundImage: 'linear-gradient(170deg, #1F5F99 0%, #0F2F52 100%)',
   },
   contenutoTestata: { gap: 20, paddingHorizontal: 20, paddingBottom: 24 },
-  logo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  simbolo: {
-    width: 36,
-    height: 36,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 18,
-    borderWidth: 3,
-    borderColor: '#F58220',
-    backgroundColor: '#FFFFFF',
-  },
-  letteraSimbolo: { color: '#F58220', fontSize: 18, lineHeight: 22, fontWeight: '900' },
-  nomeLogo: { color: '#FFFFFF', fontSize: 26, lineHeight: 32, fontWeight: '900' },
-  arancione: { color: '#F58220' },
+  logo: { width: 114, aspectRatio: 227 / 72 },
+  rigaSaluto: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  testiSaluto: { flex: 1 },
+  pallone: { width: 82, aspectRatio: 164 / 193 },
   saluto: { color: '#DCE1E8', fontSize: 15, lineHeight: 20, marginBottom: 4 },
   slogan: { color: '#FFFFFF', fontSize: 30, lineHeight: 34, fontWeight: '800' },
   prossima: {
