@@ -24,6 +24,7 @@ export type DashboardSquadraCuore = {
 };
 
 export type DatiDashboard = {
+  nomeUtente: string;
   leghe: DashboardLega[];
   squadraCuore: DashboardSquadraCuore | null;
 };

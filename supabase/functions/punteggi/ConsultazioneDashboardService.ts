@@ -1,5 +1,5 @@
 // Service della dashboard nella Home (FD-RF-33, SC_FD_09).
-import type { DashboardDAO, RigaPartecipazione } from './DashboardDAO.ts';
+import type { DashboardDAO, RigaPartecipazione, RigaSquadra } from './DashboardDAO.ts';
 
 export type SchedaRisultato = {
   idPartita: number;
@@ -26,6 +26,7 @@ export type DashboardSquadraCuore = {
 };
 
 export type DatiDashboard = {
+  nomeUtente: string;
   leghe: DashboardLega[];
   squadraCuore: DashboardSquadraCuore | null;
 };
@@ -37,7 +38,7 @@ type LettureDashboard = Pick<
   | 'giornatePubblicate'
   | 'punteggiPubblicati'
   | 'partiteConRisultato'
-  | 'squadraCuore'
+  | 'profiloUtente'
   | 'prossimaPartitaInCasa'
 >;
 
@@ -51,11 +52,15 @@ export class ConsultazioneDashboardService {
   }
 
   async datiDashboard(utenteId: string): Promise<DatiDashboard> {
-    const [leghe, squadraCuore] = await Promise.all([
+    const [leghe, profilo] = await Promise.all([
       this.leghe(utenteId),
-      this.squadraCuore(utenteId),
+      this.dao.profiloUtente(utenteId),
     ]);
-    return { leghe, squadraCuore };
+    return {
+      nomeUtente: profilo.nome_utente,
+      leghe,
+      squadraCuore: await this.squadraCuore(profilo.squadra),
+    };
   }
 
   private async leghe(utenteId: string): Promise<DashboardLega[]> {
@@ -120,8 +125,7 @@ export class ConsultazioneDashboardService {
     };
   }
 
-  private async squadraCuore(utenteId: string): Promise<DashboardSquadraCuore | null> {
-    const squadra = await this.dao.squadraCuore(utenteId);
+  private async squadraCuore(squadra: RigaSquadra | null): Promise<DashboardSquadraCuore | null> {
     if (!squadra) return null;
 
     const partita = await this.dao.prossimaPartitaInCasa(squadra.id, this.adesso());

@@ -36,6 +36,8 @@ export type RigaRisultato = {
 
 export type RigaSquadra = { id: number; nome: string };
 
+export type RigaProfilo = { nome_utente: string; squadra: RigaSquadra | null };
+
 export type RigaPartita = {
   numero_giornata: number;
   data_ora: string;
@@ -124,15 +126,15 @@ export class DashboardDAO {
     return data as unknown as RigaRisultato[];
   }
 
-  /** Squadra del cuore dell'utente, oppure null se non l'ha scelta. */
-  async squadraCuore(utenteId: string): Promise<RigaSquadra | null> {
+  /** Nome utente e squadra del cuore (null se non l'ha scelta) dell'utente. */
+  async profiloUtente(utenteId: string): Promise<RigaProfilo> {
     const { data, error } = await this.client
       .from('utente')
-      .select('squadra(id, nome)')
+      .select('nome_utente, squadra(id, nome)')
       .eq('id', utenteId)
-      .maybeSingle();
+      .single();
     if (error) throw error;
-    return (data as unknown as { squadra: RigaSquadra | null } | null)?.squadra ?? null;
+    return data as unknown as RigaProfilo;
   }
 
   /** Prima partita programmata in casa della squadra dopo l'istante indicato. */
