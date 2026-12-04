@@ -92,6 +92,10 @@ select is(
   'da_compilare', 'una scheda nuova risulta da compilare');
 
 select is(
+  public.dettaglio_scheda('f0000000-0000-0000-0000-000000000001') ->> 'lega_id', 'eeeeeeee-0000-0000-0000-000000000001',
+  'il dettaglio dice di quale lega è la scheda');
+
+select is(
   public.dettaglio_scheda('f0000000-0000-0000-0000-000000000001') ->> 'chiusa', 'false',
   'prima dell''inizio la scheda è aperta');
 

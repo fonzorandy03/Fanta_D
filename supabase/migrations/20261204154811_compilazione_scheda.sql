@@ -181,6 +181,7 @@ begin
   return (
     select jsonb_build_object(
       'id', v_scheda.id,
+      'lega_id', v_scheda.lega_id,
       'numero_giornata', g.numero,
       'data_ora', p.data_ora,
       'inizio_giornata', public.inizio_giornata(g.lega_id, g.numero),
