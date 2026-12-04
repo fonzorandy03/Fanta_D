@@ -1,13 +1,23 @@
 // Service della dashboard nella Home (FD-RF-33, SC_FD_09).
 import type { DashboardDAO, RigaPartecipazione } from './DashboardDAO.ts';
 
+export type SchedaRisultato = {
+  idPartita: number;
+  squadraCasa: string;
+  squadraOspite: string;
+  golCasa: number | null;
+  golOspite: number | null;
+  punteggio: number;
+};
+
 export type DashboardLega = {
   id: string;
   nome: string;
+  girone: string;
   /** null finché la lega non ha nessuna giornata pubblicata. */
   classifica: { posizione: number; punteggioTotale: number } | null;
   /** null se l'utente non ha schede in nessuna giornata pubblicata. */
-  risultato: { numeroGiornata: number; punteggio: number } | null;
+  risultato: { numeroGiornata: number; punteggio: number; schede: SchedaRisultato[] } | null;
 };
 
 export type DashboardSquadraCuore = {
@@ -26,6 +36,7 @@ type LettureDashboard = Pick<
   | 'classificheUtente'
   | 'giornatePubblicate'
   | 'punteggiPubblicati'
+  | 'partiteConRisultato'
   | 'squadraCuore'
   | 'prossimaPartitaInCasa'
 >;
@@ -55,14 +66,16 @@ export class ConsultazioneDashboardService {
 
     return Promise.all(partecipazioni.map(async (partecipazione) => {
       const { id, nome } = partecipazione.lega;
+      const girone = partecipazione.lega.girone.nome;
       const giornate = await this.dao.giornatePubblicate(id);
       // TC_4.3_2: senza punteggi pubblicati non c'è ancora una classifica da mostrare
-      if (giornate.length === 0) return { id, nome, classifica: null, risultato: null };
+      if (giornate.length === 0) return { id, nome, girone, classifica: null, risultato: null };
 
       const riga = classifiche.find((classifica) => classifica.lega_id === id);
       return {
         id,
         nome,
+        girone,
         classifica: riga
           ? { posizione: riga.posizione, punteggioTotale: Number(riga.punteggio_totale) }
           : null,
@@ -71,7 +84,7 @@ export class ConsultazioneDashboardService {
     }));
   }
 
-  /** Somma delle schede nell'ultima giornata pubblicata in cui l'utente ne ha. */
+  /** Schede e totale dell'ultima giornata pubblicata in cui l'utente ne ha. */
   private async ultimoRisultato(
     partecipazione: RigaPartecipazione,
     giornate: { id: string; numero: number }[],
@@ -86,10 +99,25 @@ export class ConsultazioneDashboardService {
     );
     if (!ultima) return null;
 
-    const punteggio = schede
-      .filter((scheda) => scheda.giornata_id === ultima.id)
-      .reduce((somma, scheda) => somma + Number(scheda.punteggio ?? 0), 0);
-    return { numeroGiornata: ultima.numero, punteggio };
+    const punteggi = new Map(
+      schede
+        .filter((scheda) => scheda.giornata_id === ultima.id)
+        .map((scheda) => [scheda.partita_id, Number(scheda.punteggio ?? 0)]),
+    );
+    const partite = await this.dao.partiteConRisultato([...punteggi.keys()]);
+    const righe = partite.map((partita) => ({
+      idPartita: partita.id,
+      squadraCasa: partita.casa.nome,
+      squadraOspite: partita.ospite.nome,
+      golCasa: partita.gol_casa,
+      golOspite: partita.gol_ospite,
+      punteggio: punteggi.get(partita.id) ?? 0,
+    }));
+    return {
+      numeroGiornata: ultima.numero,
+      punteggio: righe.reduce((somma, riga) => somma + riga.punteggio, 0),
+      schede: righe,
+    };
   }
 
   private async squadraCuore(utenteId: string): Promise<DashboardSquadraCuore | null> {

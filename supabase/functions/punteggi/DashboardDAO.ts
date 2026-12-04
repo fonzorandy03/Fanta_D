@@ -11,7 +11,7 @@ function chiavePubblica(): string {
 
 export type RigaPartecipazione = {
   id: string;
-  lega: { id: string; nome: string };
+  lega: { id: string; nome: string; girone: { nome: string } };
 };
 
 /** Riga della vista classifica_di_lega (ClassificaDiLega). */
@@ -23,7 +23,16 @@ export type RigaClassifica = {
 
 export type RigaGiornata = { id: string; numero: number };
 
-export type RigaScheda = { giornata_id: string; punteggio: number | null };
+export type RigaScheda = { giornata_id: string; partita_id: number; punteggio: number | null };
+
+/** Partita di una scheda, con le squadre e il risultato reale. */
+export type RigaRisultato = {
+  id: number;
+  gol_casa: number | null;
+  gol_ospite: number | null;
+  casa: { nome: string };
+  ospite: { nome: string };
+};
 
 export type RigaSquadra = { id: number; nome: string };
 
@@ -58,7 +67,7 @@ export class DashboardDAO {
   async partecipazioniUtente(utenteId: string): Promise<RigaPartecipazione[]> {
     const { data, error } = await this.client
       .from('partecipazione')
-      .select('id, lega(id, nome)')
+      .select('id, lega(id, nome, girone(nome))')
       .eq('utente_id', utenteId)
       .order('data_adesione', { ascending: false });
     if (error) throw error;
@@ -94,11 +103,25 @@ export class DashboardDAO {
   async punteggiPubblicati(partecipazioneId: string, giornateId: string[]): Promise<RigaScheda[]> {
     const { data, error } = await this.client
       .from('scheda_di_giornata')
-      .select('giornata_id, punteggio')
+      .select('giornata_id, partita_id, punteggio')
       .eq('partecipazione_id', partecipazioneId)
       .in('giornata_id', giornateId);
     if (error) throw error;
     return data as RigaScheda[];
+  }
+
+  /** Partite indicate, in ordine di data, con le squadre e il risultato reale. */
+  async partiteConRisultato(partiteId: number[]): Promise<RigaRisultato[]> {
+    const { data, error } = await this.client
+      .from('partita')
+      .select(
+        'id, gol_casa, gol_ospite, casa:squadra!squadra_casa_id(nome), ospite:squadra!squadra_ospite_id(nome)',
+      )
+      .in('id', partiteId)
+      .order('data_ora')
+      .order('id');
+    if (error) throw error;
+    return data as unknown as RigaRisultato[];
   }
 
   /** Squadra del cuore dell'utente, oppure null se non l'ha scelta. */
