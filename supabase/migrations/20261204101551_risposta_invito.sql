@@ -6,7 +6,7 @@
 -- ---------------------------------------------------------------------
 alter table public.invito drop constraint invito_stato_check;
 alter table public.invito add constraint invito_stato_check
-  check (stato in ('inviato', 'in_sospeso', 'accettato', 'rifiutato', 'scaduto', 'annullato'));
+  check (stato in ('inviato', 'in_attesa_approvazione', 'accettato', 'rifiutato', 'scaduto', 'annullato'));
 
 -- Il destinatario risponde solo con rispondi_invito: un update diretto
 -- salterebbe il controllo della scadenza e la notifica al Presidente.
@@ -108,7 +108,7 @@ begin
     return null;
   end if;
 
-  v_stato := case when p_accetta then 'in_sospeso' else 'rifiutato' end;
+  v_stato := case when p_accetta then 'in_attesa_approvazione' else 'rifiutato' end;
 
   update public.invito set stato = v_stato where id = p_invito_id;
 

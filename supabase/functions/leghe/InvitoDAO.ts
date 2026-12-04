@@ -13,7 +13,7 @@ export type DettagliInvito = {
   partecipanti: number;
 };
 
-export type StatoRisposta = 'in_sospeso' | 'rifiutato';
+export type StatoRisposta = 'in_attesa_approvazione' | 'rifiutato';
 
 // Stessa lettura della chiave di LegaDAO, che non la esporta.
 function chiavePubblica(): string {
