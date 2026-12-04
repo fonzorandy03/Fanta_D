@@ -46,15 +46,14 @@ export class GestioneInvitoControl {
       }
 
       const service = new GestioneInvitoService(invitoDAO);
-      const esito =
-        azione === 'leggi'
-          ? await service.leggi(corpo.idInvito)
-          : await service.rispondi(corpo.idInvito, azione === 'accetta');
+      const esito = azione === 'leggi'
+        ? await service.leggi(corpo.idInvito)
+        : await service.rispondi(corpo.idInvito, azione === 'accetta');
 
       if (!esito.ok) return rispondi(404, { messaggio: MESSAGGIO_INVITO_NON_VALIDO });
       return rispondi(200, 'invito' in esito ? { invito: esito.invito } : { stato: esito.stato });
     } catch (errore) {
-      console.error('Risposta all\'invito non riuscita', errore);
+      console.error("Risposta all'invito non riuscita", errore);
       return rispondi(500, { messaggio: MESSAGGIO_ERRORE_TECNICO });
     }
   }
