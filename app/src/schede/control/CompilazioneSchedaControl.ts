@@ -34,6 +34,17 @@ function nonLeggibile(errore: unknown, divieto: string): NonLeggibile {
     : { stato: 'non_disponibile', messaggio: MESSAGGI.schedeNonDisponibili };
 }
 
+// Rilegge la scheda per sapere dal server se la giornata è iniziata. Se la
+// lettura non riesce si mostrano comunque gli errori dei dati.
+async function schedaChiusaNelFrattempo(idScheda: string): Promise<Scheda | undefined> {
+  try {
+    const scheda = await leggiScheda(idScheda);
+    return scheda.chiusa ? scheda : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 function conCompilazione(
   scheda: Scheda,
   golCasa: number,
@@ -83,6 +94,10 @@ export const CompilazioneSchedaControl = {
     );
 
     if (golCasa === undefined || golOspite === undefined || erroreCalciatori) {
+      // la chiusura conta più degli errori nei dati (4.d)
+      const chiusa = await schedaChiusaNelFrattempo(scheda.id);
+      if (chiusa) return { esito: 'chiusa', scheda: chiusa };
+
       return {
         esito: 'errore',
         risultato:

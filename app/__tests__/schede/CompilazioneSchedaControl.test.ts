@@ -72,7 +72,9 @@ it('spiega perché una lettura non riesce', async () => {
   });
 });
 
-it('con dati errati segnala tutti i campi e non chiama il server', async () => {
+it('con dati errati segnala tutti i campi e non salva', async () => {
+  dettaglio.mockResolvedValue(SCHEDA);
+
   await expect(
     CompilazioneSchedaControl.salva(SCHEDA, { golCasa: '', golOspite: '1', calciatori: [1] }),
   ).resolves.toEqual({
@@ -81,6 +83,23 @@ it('con dati errati segnala tutti i campi e non chiama il server', async () => {
     calciatori: MESSAGGI.numeroCalciatori,
   });
   expect(salva).not.toHaveBeenCalled();
+});
+
+it('a giornata iniziata chiude la scheda anche con dati errati (4.d)', async () => {
+  dettaglio.mockResolvedValue({ ...SCHEDA, chiusa: true });
+
+  await expect(
+    CompilazioneSchedaControl.salva(SCHEDA, { golCasa: '', golOspite: '', calciatori: [] }),
+  ).resolves.toEqual({ esito: 'chiusa', scheda: { ...SCHEDA, chiusa: true } });
+  expect(salva).not.toHaveBeenCalled();
+});
+
+it('se non riesce a rileggere la scheda mostra gli errori dei dati', async () => {
+  dettaglio.mockRejectedValue(new Error('rete'));
+
+  await expect(
+    CompilazioneSchedaControl.salva(SCHEDA, { ...VALIDA, golCasa: '30' }),
+  ).resolves.toMatchObject({ esito: 'errore', risultato: MESSAGGI.risultatoNonValido });
 });
 
 it('salva e restituisce la scheda aggiornata', async () => {
