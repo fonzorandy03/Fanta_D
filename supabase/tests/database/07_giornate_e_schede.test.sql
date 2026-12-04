@@ -44,18 +44,16 @@ insert into public.lega (id, nome, girone_id) values ('aaaaaaaa-0000-0000-0000-0
 insert into public.regolamento (lega_id) values ('aaaaaaaa-0000-0000-0000-000000000002');
 insert into public.partecipazione (utente_id, lega_id, ruolo) values ('33333333-3333-3333-3333-333333333333', 'aaaaaaaa-0000-0000-0000-000000000002', 'presidente');
 
--- come il Presidente
-set local role authenticated;
-set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111"}';
-
+-- come sistema (postgres, senza RLS): giornate e selezione si scrivono solo
+-- con le funzioni (vedi 09_scelta_partite)
 select lives_ok($$insert into public.giornata_di_lega (id, lega_id, numero) values ('bbbbbbbb-0000-0000-0000-000000000001', 'aaaaaaaa-0000-0000-0000-000000000001', 5)$$,
-  'il Presidente crea la giornata');
+  'il sistema crea la giornata');
 
 select throws_ok($$insert into public.giornata_di_lega (lega_id, numero) values ('aaaaaaaa-0000-0000-0000-000000000001', 5)$$,
   '23505', null, 'NON esiste due volte la stessa giornata nella lega');
 
 select lives_ok($$insert into public.selezione (giornata_id, partita_id) values ('bbbbbbbb-0000-0000-0000-000000000001', (select id from public.partita where squadra_casa_id = (select id from public.squadra where nome = 'Test Avellino')))$$,
-  'il Presidente seleziona una partita per la giornata');
+  'il sistema seleziona una partita per la giornata');
 
 -- come il fanta-allenatore
 set local role authenticated;
@@ -172,15 +170,11 @@ set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222"}'
 select is((select count(*) from public.scheda_di_giornata), 2::bigint,
   'a giornata conclusa i partecipanti vedono tutte le schede');
 
--- come il Presidente
-set local role authenticated;
-set local request.jwt.claims = '{"sub": "11111111-1111-1111-1111-111111111111"}';
-
-select lives_ok($$delete from public.selezione where giornata_id = 'bbbbbbbb-0000-0000-0000-000000000001'$$,
-  'il Presidente toglie la partita dalla giornata');
-
 -- come sistema (postgres, senza RLS)
 reset role;
+
+select lives_ok($$delete from public.selezione where giornata_id = 'bbbbbbbb-0000-0000-0000-000000000001'$$,
+  'il sistema toglie la partita dalla giornata');
 
 select is((select count(*) from public.scheda_di_giornata where lega_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 0::bigint,
   'togliendo la partita spariscono le sue schede');
