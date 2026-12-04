@@ -71,3 +71,58 @@ insert into public.regolamento (lega_id) values ('dddddddd-0000-0000-0000-000000
 insert into public.partecipazione (utente_id, lega_id, ruolo, nome_squadra) values
   ('d1111111-1111-1111-1111-111111111111', 'dddddddd-0000-0000-0000-000000000001', 'presidente', 'Presidenti Uniti'),
   ('d2222222-2222-2222-2222-222222222222', 'dddddddd-0000-0000-0000-000000000001', 'fanta_allenatore', 'Atletico Divano');
+
+-- Rose di fantasia (US_FD_06): 8 calciatori per squadra, di tutti i ruoli
+insert into public.calciatore (nome, cognome, ruolo, squadra_id)
+select c.nome, c.cognome, c.ruolo, s.id
+from (values
+  ('Virtus Valle', 'Marco', 'Ferrante', 'portiere'),
+  ('Virtus Valle', 'Luca', 'Russo', 'difensore'),
+  ('Virtus Valle', 'Davide', 'Guarino', 'difensore'),
+  ('Virtus Valle', 'Paolo', 'Califano', 'difensore'),
+  ('Virtus Valle', 'Andrea', 'Iovine', 'centrocampista'),
+  ('Virtus Valle', 'Simone', 'Esposito', 'centrocampista'),
+  ('Virtus Valle', 'Gennaro', 'Amato', 'attaccante'),
+  ('Virtus Valle', 'Fabio', 'De Feo', 'attaccante'),
+  ('Atletico Montecorvo', 'Nicola', 'Landi', 'portiere'),
+  ('Atletico Montecorvo', 'Matteo', 'Sorrentino', 'difensore'),
+  ('Atletico Montecorvo', 'Carmine', 'Villani', 'difensore'),
+  ('Atletico Montecorvo', 'Rocco', 'Pagano', 'difensore'),
+  ('Atletico Montecorvo', 'Enzo', 'Marino', 'centrocampista'),
+  ('Atletico Montecorvo', 'Alessio', 'Ruggiero', 'centrocampista'),
+  ('Atletico Montecorvo', 'Pietro', 'Vitale', 'attaccante'),
+  ('Atletico Montecorvo', 'Diego', 'Santoro', 'attaccante'),
+  ('Audax Torre Alta', 'Giulio', 'Greco', 'portiere'),
+  ('Audax Torre Alta', 'Mattia', 'Coppola', 'difensore'),
+  ('Audax Torre Alta', 'Salvatore', 'Ferri', 'difensore'),
+  ('Audax Torre Alta', 'Lorenzo', 'Basile', 'difensore'),
+  ('Audax Torre Alta', 'Ciro', 'Montella', 'centrocampista'),
+  ('Audax Torre Alta', 'Stefano', 'Rinaldi', 'centrocampista'),
+  ('Audax Torre Alta', 'Edoardo', 'Caputo', 'attaccante'),
+  ('Audax Torre Alta', 'Michele', 'Sala', 'attaccante'),
+  ('Porto Adriatico FC', 'Filippo', 'Neri', 'portiere'),
+  ('Porto Adriatico FC', 'Tommaso', 'Gallo', 'difensore'),
+  ('Porto Adriatico FC', 'Riccardo', 'Serra', 'difensore'),
+  ('Porto Adriatico FC', 'Emanuele', 'Fabbri', 'difensore'),
+  ('Porto Adriatico FC', 'Vito', 'Monti', 'centrocampista'),
+  ('Porto Adriatico FC', 'Claudio', 'Bianco', 'centrocampista'),
+  ('Porto Adriatico FC', 'Samuele', 'Orlando', 'attaccante'),
+  ('Porto Adriatico FC', 'Yuri', 'Pellegrino', 'attaccante'),
+  ('Libertas Murgia', 'Domenico', 'Lorusso', 'portiere'),
+  ('Libertas Murgia', 'Francesco', 'Abate', 'difensore'),
+  ('Libertas Murgia', 'Antonio', 'Leone', 'difensore'),
+  ('Libertas Murgia', 'Giorgio', 'Palmieri', 'difensore'),
+  ('Libertas Murgia', 'Mirko', 'Cirillo', 'centrocampista'),
+  ('Libertas Murgia', 'Raffaele', 'Conte', 'centrocampista'),
+  ('Libertas Murgia', 'Jacopo', 'Martino', 'attaccante'),
+  ('Libertas Murgia', 'Elia', 'Fiore', 'attaccante'),
+  ('Sporting Gargano', 'Gabriele', 'Longo', 'portiere'),
+  ('Sporting Gargano', 'Valerio', 'Rizzo', 'difensore'),
+  ('Sporting Gargano', 'Cosimo', 'De Santis', 'difensore'),
+  ('Sporting Gargano', 'Alberto', 'Gentile', 'difensore'),
+  ('Sporting Gargano', 'Manuel', 'Carbone', 'centrocampista'),
+  ('Sporting Gargano', 'Federico', 'Mele', 'centrocampista'),
+  ('Sporting Gargano', 'Ivan', 'Sartori', 'attaccante'),
+  ('Sporting Gargano', 'Leonardo', 'Grasso', 'attaccante')
+) as c (squadra, nome, cognome, ruolo)
+join public.squadra s on s.nome = c.squadra;
