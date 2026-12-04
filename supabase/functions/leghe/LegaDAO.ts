@@ -9,6 +9,17 @@ function chiavePubblica(): string {
   return chiave;
 }
 
+/** Partecipazione dell'utente con la sua lega, come la restituisce il database. */
+export type RigaPartecipazione = {
+  ruolo: 'presidente' | 'fanta_allenatore';
+  lega: {
+    id: string;
+    nome: string;
+    girone: { nome: string };
+    partecipazione: [{ count: number }];
+  };
+};
+
 export class LegaDAO {
   private readonly client: SupabaseClient;
   private readonly token: string;
@@ -34,5 +45,25 @@ export class LegaDAO {
     });
     if (error) throw error;
     return data as string;
+  }
+
+  /** Id dell'utente del token, oppure null se il token non è valido. */
+  async idUtenteAutenticato(): Promise<string | null> {
+    const { data, error } = await this.client.auth.getUser(this.token);
+    return error ? null : data.user?.id ?? null;
+  }
+
+  /**
+   * Partecipazioni dell'utente, dalla più recente (FD-RF-25). Il filtro su utente_id serve:
+   * la RLS fa leggere anche le partecipazioni degli altri membri delle sue leghe.
+   */
+  async partecipazioniUtente(utenteId: string): Promise<RigaPartecipazione[]> {
+    const { data, error } = await this.client
+      .from('partecipazione')
+      .select('ruolo, lega(id, nome, girone(nome), partecipazione(count))')
+      .eq('utente_id', utenteId)
+      .order('data_adesione', { ascending: false });
+    if (error) throw error;
+    return data as unknown as RigaPartecipazione[];
   }
 }
