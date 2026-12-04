@@ -1,11 +1,21 @@
 // Chiamata dall'app all'Edge Function "punteggi" per la dashboard della Home (FD-RF-33).
 // I tipi ricalcano quelli di supabase/functions/punteggi: l'app non può importare il codice Deno.
 
+export type SchedaRisultato = {
+  idPartita: number;
+  squadraCasa: string;
+  squadraOspite: string;
+  golCasa: number | null;
+  golOspite: number | null;
+  punteggio: number;
+};
+
 export type DashboardLega = {
   id: string;
   nome: string;
+  girone: string;
   classifica: { posizione: number; punteggioTotale: number } | null;
-  risultato: { numeroGiornata: number; punteggio: number } | null;
+  risultato: { numeroGiornata: number; punteggio: number; schede: SchedaRisultato[] } | null;
 };
 
 export type DashboardSquadraCuore = {
