@@ -1,7 +1,7 @@
 -- Una risposta email fallita lascia la prenotazione privata e non registra l'invito.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(10);
+select plan(11);
 
 insert into public.girone (nome) values ('Invio Test');
 insert into public.squadra (nome, citta, girone_id)
@@ -44,6 +44,11 @@ select (public.prepara_invio_invito('da000000-0000-4000-8000-000000000002',
   'da000000-0000-4000-8000-000000000001', 'DESTINATARIO-INVIO@example.test')->>'id')::uuid as id;
 select is((select count(*) from public.invito where lega_id = 'da000000-0000-4000-8000-000000000001'),
   0::bigint, 'senza conferma della spedizione non esiste un invito');
+select is(
+  (select array_agg(utente_id order by utente_id) from public.partecipazione
+    where lega_id = 'da000000-0000-4000-8000-000000000001'),
+  array['da000000-0000-4000-8000-000000000002', 'da000000-0000-4000-8000-000000000004']::uuid[],
+  'senza conferma della spedizione i partecipanti restano invariati');
 select is((public.prepara_invio_invito('da000000-0000-4000-8000-000000000002',
   'da000000-0000-4000-8000-000000000001', 'destinatario-invio@example.test')->>'id')::uuid,
   (select id from prova_invio), 'un retry riusa lo stesso id');
