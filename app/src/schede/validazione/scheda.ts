@@ -16,6 +16,7 @@ export const MESSAGGI = {
   schedeNonDisponibili: 'Schede non disponibili. Riprova più tardi.',
   salvataggioNonRiuscito: 'Salvataggio non riuscito. Riprova più tardi.',
   salvataggioRiuscito: 'Scheda salvata',
+  nessunaScheda: 'Non ci sono ancora schede: il Presidente di Lega deve scegliere le partite.',
 } as const;
 
 export function messaggioMancaSquadra(squadra: string): string {
