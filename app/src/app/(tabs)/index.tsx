@@ -1,5 +1,6 @@
 import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
+import { Link } from 'expo-router';
+import { Platform, Pressable, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AnimatedIcon } from '@/components/animated-icon';
@@ -55,6 +56,12 @@ export default function HomeScreen() {
           />
         </ThemedView>
 
+        <Link href="/crea-lega" asChild>
+          <Pressable accessibilityRole="button" style={styles.creaLega}>
+            <Text style={styles.testoCreaLega}>+ Crea nuova lega</Text>
+          </Pressable>
+        </Link>
+
         {Platform.OS === 'web' && <WebBadge />}
       </SafeAreaView>
     </ThemedView>
@@ -87,6 +94,18 @@ const styles = StyleSheet.create({
   },
   code: {
     textTransform: 'uppercase',
+  },
+  creaLega: {
+    minHeight: 48,
+    justifyContent: 'center',
+    paddingHorizontal: Spacing.four,
+    borderRadius: Spacing.four,
+    backgroundColor: '#F58220',
+  },
+  testoCreaLega: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
   },
   stepContainer: {
     gap: Spacing.three,
