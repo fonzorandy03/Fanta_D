@@ -349,6 +349,7 @@ const styles = StyleSheet.create({
   },
   errore: {
     fontSize: 14,
+    // TODO: sostituire con un futuro colore di errore definito in constants/theme.ts
     color: '#B3261E',
   },
   pulsante: {

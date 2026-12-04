@@ -1,7 +1,7 @@
 // Edge Function "account" (SDD, Gestione Account): punto d'ingresso per la squadra del cuore (UC-FD-04).
 // withSupabase verifica il JWT, gestisce CORS e preflight e fornisce un client limitato dalle regole RLS
 // dell'utente chiamante: la service_role non si usa mai qui.
-import { withSupabase } from 'npm:@supabase/server@1';
+import { withSupabase } from '@supabase/server';
 
 import { AccountController } from './controller.ts';
 import { AccountDAO } from './dao.ts';

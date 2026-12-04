@@ -1,6 +1,6 @@
 // AccountDAO (SDD, Gestione Account): unico punto dell'Edge Function che legge e scrive il database.
 // Riceve un client Supabase che agisce come l'utente chiamante, così le regole RLS valgono anche qui.
-import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { SupabaseClient } from '@supabase/supabase-js';
 
 /** Squadra di Serie D (SDD §4, tabella squadra). */
 export type Squadra = {
