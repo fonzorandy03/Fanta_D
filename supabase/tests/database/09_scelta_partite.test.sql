@@ -149,11 +149,14 @@ select is(
    where (p ->> 'selezionata')::boolean),
   array[9004, 9005], 'riaprendo l''elenco le partite salvate risultano selezionate (1.c)');
 
--- il fanta-allenatore compila una scheda, che deve sopravvivere alle modifiche
-set local request.jwt.claims = '{"sub": "c2222222-2222-2222-2222-222222222222"}';
+-- una scheda del fanta-allenatore è compilata e deve sopravvivere alle modifiche
+-- (come sistema: dall'app le schede si salvano solo con salva_scheda)
+reset role;
 update public.scheda_di_giornata
 set stato = 'salvata', gol_casa_pronostico = 2, gol_ospite_pronostico = 1, data_salvataggio = now()
-where partita_id = 9004;
+where partita_id = 9004
+  and partecipazione_id in (select id from public.partecipazione where utente_id = 'c2222222-2222-2222-2222-222222222222');
+set local role authenticated;
 set local request.jwt.claims = '{"sub": "c1111111-1111-1111-1111-111111111111"}';
 
 select lives_ok(
