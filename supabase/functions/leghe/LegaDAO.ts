@@ -2,7 +2,7 @@
 // quindi valgono le regole di accesso del database (RLS).
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
-function chiavePubblica(): string {
+export function chiavePubblica(): string {
   const chiavi = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS');
   const chiave = chiavi ? JSON.parse(chiavi).default : Deno.env.get('SUPABASE_ANON_KEY');
   if (!chiave) throw new Error('Chiave pubblica di Supabase non configurata');
