@@ -2,8 +2,6 @@
 // quindi il database agisce per conto del destinatario autenticato.
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
-import { chiavePubblica } from './LegaDAO.ts';
-
 /** Dettagli della lega mostrati all'invitato (mockup FD-MU-10). */
 export type DettagliInvito = {
   nome_lega: string;
@@ -16,6 +14,14 @@ export type DettagliInvito = {
 };
 
 export type StatoRisposta = 'in_sospeso' | 'rifiutato';
+
+// Stessa lettura della chiave di LegaDAO, che non la esporta.
+function chiavePubblica(): string {
+  const chiavi = Deno.env.get('SUPABASE_PUBLISHABLE_KEYS');
+  const chiave = chiavi ? JSON.parse(chiavi).default : Deno.env.get('SUPABASE_ANON_KEY');
+  if (!chiave) throw new Error('Chiave pubblica di Supabase non configurata');
+  return chiave;
+}
 
 export class InvitoDAO {
   private readonly client: SupabaseClient;
