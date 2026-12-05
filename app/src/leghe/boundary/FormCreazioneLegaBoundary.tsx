@@ -16,8 +16,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { SezioneRegolamento } from '@/leghe/boundary/SezioneRegolamento';
 import { CreazioneLegaControl, MESSAGGIO_SALVATAGGIO } from '@/leghe/control/CreazioneLegaControl';
 import { validaNomeLega } from '@/leghe/validazione/nomeLega';
+import { REGOLAMENTO_PREDEFINITO, type ErroriRegolamento } from '@/leghe/validazione/regolamento';
 
 function tornaAllaHome() {
   router.replace('/');
@@ -40,6 +42,8 @@ export default function FormCreazioneLegaBoundary() {
   const [nomeLega, impostaNomeLega] = useState('');
   const [erroreNome, impostaErroreNome] = useState<string>();
   const [altroErrore, impostaAltroErrore] = useState<string>();
+  const [regolamento, impostaRegolamento] = useState(REGOLAMENTO_PREDEFINITO);
+  const [erroriRegolamento, impostaErroriRegolamento] = useState<ErroriRegolamento>({});
   const [invio, impostaInvio] = useState(false);
   const invioInCorso = useRef(false);
 
@@ -49,6 +53,7 @@ export default function FormCreazioneLegaBoundary() {
     Keyboard.dismiss();
     impostaErroreNome(undefined);
     impostaAltroErrore(undefined);
+    impostaErroriRegolamento({});
 
     const validazione = validaNomeLega(nomeLega);
     if (!validazione.ok) {
@@ -60,7 +65,7 @@ export default function FormCreazioneLegaBoundary() {
     impostaInvio(true);
     try {
       // il selettore del girone arriverà con la sua user story
-      const esito = await CreazioneLegaControl.creaLega(validazione.nome);
+      const esito = await CreazioneLegaControl.creaLega(validazione.nome, undefined, regolamento);
 
       if (esito.ok) {
         tornaAllaHome();
@@ -72,6 +77,11 @@ export default function FormCreazioneLegaBoundary() {
       }
       impostaErroreNome(esito.nome);
       impostaAltroErrore(esito.girone);
+      impostaErroriRegolamento({
+        bonusGol: esito.bonusGol,
+        malusAmmonizione: esito.malusAmmonizione,
+        bonusPronosticoEsatto: esito.bonusPronosticoEsatto,
+      });
     } catch {
       segnalaSalvataggioNonRiuscito();
     } finally {
@@ -124,6 +134,16 @@ export default function FormCreazioneLegaBoundary() {
               </Text>
             )}
           </View>
+
+          <SezioneRegolamento
+            regolamento={regolamento}
+            errori={erroriRegolamento}
+            disabilitato={invio}
+            onCambia={(nuovo) => {
+              impostaRegolamento(nuovo);
+              impostaErroriRegolamento({});
+            }}
+          />
 
           <View style={stili.avviso}>
             <Text style={stili.testoAvviso}>
