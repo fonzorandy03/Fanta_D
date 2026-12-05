@@ -1,4 +1,4 @@
-// Modulo "Crea nuova lega" (mockup FD-MU-7), solo la parte del nome.
+// Modulo "Crea nuova lega" (mockup FD-MU-7): nome, regolamento e girone.
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
@@ -24,6 +24,11 @@ import { REGOLAMENTO_PREDEFINITO, type ErroriRegolamento } from '@/leghe/validaz
 
 function tornaAllaHome() {
   router.replace('/');
+}
+
+// UC-FD-01 passo 6: la pagina della nuova lega prende il posto del modulo
+function apriLega(idLega: string) {
+  router.replace({ pathname: '/lega/[idLega]', params: { idLega } });
 }
 
 // UC-FD-01 5.a1 e 5.a2: messaggio di errore, poi la home
@@ -69,7 +74,7 @@ export default function FormCreazioneLegaBoundary() {
       const esito = await CreazioneLegaControl.creaLega(validazione.nome, gironeId, regolamento);
 
       if (esito.ok) {
-        tornaAllaHome();
+        apriLega(esito.id);
         return;
       }
       if (esito.generale) {
