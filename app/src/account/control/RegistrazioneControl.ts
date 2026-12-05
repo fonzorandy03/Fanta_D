@@ -26,7 +26,7 @@ export const RegistrazioneControl = {
       return { ok: false, errore: ERRORE_SALVATAGGIO };
     } catch (errore) {
       if (errore && typeof errore === 'object' && 'code' in errore &&
-          (errore.code === 'user_already_exists' || errore.code === 'email_exists')) {
+          ['user_already_exists', 'email_exists', 'nome_utente_in_uso'].some((codice) => codice === errore.code)) {
         return { ok: false, errore: ACCOUNT_ESISTENTE };
       }
       return { ok: false, errore: ERRORE_SALVATAGGIO };
