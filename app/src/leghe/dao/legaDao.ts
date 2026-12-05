@@ -20,3 +20,20 @@ export async function leggiLegheUtente(idLega?: string) {
     presidente: partecipazione[0]?.ruolo === 'presidente',
   }));
 }
+
+// Si usa require perché Jest non esegue import(), come in schedaDao.
+function client() {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  return (require('@/lib/supabase') as typeof import('@/lib/supabase')).supabase;
+}
+
+/** Salva lega, regolamento predefinito e Presidente in un'unica operazione (crea_lega). */
+export async function creaLega(nome: string, gironeId: number): Promise<string> {
+  const { data, error } = await client().rpc('crea_lega', {
+    p_nome: nome,
+    p_girone_id: gironeId,
+  });
+
+  if (error) throw error;
+  return data as string;
+}

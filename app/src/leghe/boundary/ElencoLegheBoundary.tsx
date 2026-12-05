@@ -7,7 +7,11 @@ import { ThemedText } from '@/components/themed-text';
 export default function ElencoLegheBoundary() {
   return (
     <LegheBoundary titolo="Le mie leghe">
-      {(leghe) => leghe.length === 0 ? (
+      {(leghe) => <>
+      <Link href="/crea-lega">
+        <ThemedText type="link">+ Crea nuova lega</ThemedText>
+      </Link>
+      {leghe.length === 0 ? (
         <ThemedText>Non fai ancora parte di una lega.</ThemedText>
       ) : (
         leghe.map((lega) => (
@@ -18,6 +22,7 @@ export default function ElencoLegheBoundary() {
           </View>
         ))
       )}
+      </>}
     </LegheBoundary>
   );
 }

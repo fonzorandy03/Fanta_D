@@ -1,5 +1,4 @@
 // Modulo "Crea nuova lega" (mockup FD-MU-7), solo la parte del nome.
-import { FunctionsHttpError } from '@supabase/supabase-js';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
@@ -17,11 +16,8 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { CreazioneLegaControl, MESSAGGIO_SALVATAGGIO } from '@/leghe/control/CreazioneLegaControl';
 import { validaNomeLega } from '@/leghe/validazione/nomeLega';
-
-const MESSAGGIO_SALVATAGGIO = 'Salvataggio non riuscito. Riprova più tardi.';
-
-type ErroreCampo = { campo: string; messaggio: string };
 
 function tornaAllaHome() {
   router.replace('/');
@@ -38,12 +34,6 @@ function segnalaSalvataggioNonRiuscito() {
   Alert.alert(MESSAGGIO_SALVATAGGIO, undefined, [{ text: 'OK', onPress: tornaAllaHome }], {
     cancelable: false,
   });
-}
-
-async function leggiErroriCampi(errore: unknown): Promise<ErroreCampo[] | undefined> {
-  if (!(errore instanceof FunctionsHttpError) || errore.context.status !== 400) return undefined;
-  const corpo = await errore.context.json().catch(() => null);
-  return Array.isArray(corpo?.errori) && corpo.errori.length > 0 ? corpo.errori : undefined;
 }
 
 export default function FormCreazioneLegaBoundary() {
@@ -69,23 +59,19 @@ export default function FormCreazioneLegaBoundary() {
     invioInCorso.current = true;
     impostaInvio(true);
     try {
-      const { supabase } = await import('@/lib/supabase');
-      const { error } = await supabase.functions.invoke('leghe', {
-        body: { nomeLega: validazione.nome },
-      });
+      // il selettore del girone arriverà con la sua user story
+      const esito = await CreazioneLegaControl.creaLega(validazione.nome);
 
-      if (!error) {
+      if (esito.ok) {
         tornaAllaHome();
         return;
       }
-
-      const errori = await leggiErroriCampi(error);
-      if (!errori) {
+      if (esito.generale) {
         segnalaSalvataggioNonRiuscito();
         return;
       }
-      impostaErroreNome(errori.find((e) => e.campo === 'nomeLega')?.messaggio);
-      impostaAltroErrore(errori.find((e) => e.campo !== 'nomeLega')?.messaggio);
+      impostaErroreNome(esito.nome);
+      impostaAltroErrore(esito.girone);
     } catch {
       segnalaSalvataggioNonRiuscito();
     } finally {
