@@ -1,5 +1,6 @@
-// Riepilogo dei punteggi calcolati, scheda per scheda (UC-FD-07, passo 6).
-import { Pressable, Text, View } from 'react-native';
+// Riepilogo dei punteggi calcolati, scheda per scheda (UC-FD-07, passo 6),
+// con il comando "Pubblica" (passo 7).
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import type { Riepilogo, SchedaCalcolata } from '@/punteggi/dao/calcoloDao';
 import { formattaPunti } from '@/punteggi/validazione/calcoloGiornata';
@@ -7,7 +8,16 @@ import { stili } from '@/schede/boundary/selezionePartite.stili';
 
 import { stiliCalcolo } from './calcoloGiornata.stili';
 
-export function RiepilogoPunteggi({ riepilogo }: { riepilogo: Riepilogo }) {
+type PropPubblicazione = {
+  invio: boolean;
+  // errore della pubblicazione (8.a): "Pubblica" resta attivo per riprovare
+  errore?: string;
+  onPubblica: () => void;
+};
+
+type PropRiepilogo = { riepilogo: Riepilogo; pubblicazione: PropPubblicazione };
+
+export function RiepilogoPunteggi({ riepilogo, pubblicazione }: PropRiepilogo) {
   return (
     <>
       <Text accessibilityRole="header" style={stili.sezione}>
@@ -18,7 +28,7 @@ export function RiepilogoPunteggi({ riepilogo }: { riepilogo: Riepilogo }) {
           <RigaPunteggio key={scheda.id} scheda={scheda} prima={indice === 0} />
         ))}
       </View>
-      <Pubblicazione />
+      <Pubblicazione {...pubblicazione} />
     </>
   );
 }
@@ -51,22 +61,32 @@ function RigaPunteggio({ scheda, prima }: { scheda: SchedaCalcolata; prima: bool
   );
 }
 
-// Qui la card US_FD_10 attiva "Pubblica" (UC-FD-07, passi 7 e 8): serve
-// l'id della giornata del riepilogo e un metodo nel Control.
-function Pubblicazione() {
+function Pubblicazione({ invio, errore, onPubblica }: PropPubblicazione) {
   return (
-    <View style={{ gap: 8 }}>
+    <View style={stiliCalcolo.pubblicazione}>
+      <Text style={stiliCalcolo.nota}>
+        Con la pubblicazione i punteggi diventano visibili a tutti, la classifica si aggiorna e
+        la giornata non si può più ricalcolare.
+      </Text>
+      {errore && (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={stili.errore}>
+          {errore}
+        </Text>
+      )}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Pubblica"
-        aria-disabled
-        disabled
-        style={[stili.pulsante, stiliCalcolo.pulsanteSpento]}>
-        <Text style={stili.testoPulsante}>Pubblica</Text>
+        aria-busy={invio}
+        aria-disabled={invio}
+        disabled={invio}
+        onPress={onPubblica}
+        style={({ pressed }) => [stili.pulsante, pressed && stili.pulsantePremuto]}>
+        {invio ? (
+          <ActivityIndicator color={stili.testoPulsante.color} />
+        ) : (
+          <Text style={stili.testoPulsante}>Pubblica</Text>
+        )}
       </Pressable>
-      <Text style={stiliCalcolo.nota}>
-        La pubblicazione non è ancora disponibile: per ora i punteggi li vedi solo tu.
-      </Text>
     </View>
   );
 }
