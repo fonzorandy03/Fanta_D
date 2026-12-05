@@ -3,7 +3,7 @@
 // totali decrescenti, a pari punti stessa posizione.
 import { Text, View } from 'react-native';
 
-import type { Pubblicazione, RigaClassifica } from '@/punteggi/dao/calcoloDao';
+import type { Pubblicazione, RigaPubblicata } from '@/punteggi/dao/calcoloDao';
 import { formattaPunti, formattaVariazione } from '@/punteggi/validazione/calcoloGiornata';
 import { stili } from '@/schede/boundary/selezionePartite.stili';
 
@@ -32,7 +32,7 @@ export function ClassificaAggiornata({ pubblicazione }: { pubblicazione: Pubblic
   );
 }
 
-function Riga({ riga, numero, prima }: { riga: RigaClassifica; numero: number; prima: boolean }) {
+function Riga({ riga, numero, prima }: { riga: RigaPubblicata; numero: number; prima: boolean }) {
   const partecipante = [riga.partecipante, riga.nomeSquadra].filter(Boolean).join(' · ');
   const totale = formattaPunti(riga.puntiTotali);
   const giornata = `${formattaVariazione(riga.puntiGiornata)} nella giornata ${numero}`;

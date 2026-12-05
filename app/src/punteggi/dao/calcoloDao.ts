@@ -1,3 +1,5 @@
+import type { RigaClassifica } from '@/punteggi/dao/classificaDao';
+
 export type GiornataDaCalcolare = {
   id: string;
   numero: number;
@@ -26,20 +28,15 @@ export type SchedaCalcolata = {
 
 export type Riepilogo = { idGiornata: string; numero: number; schede: SchedaCalcolata[] };
 
-export type RigaClassifica = {
-  posizione: number;
-  partecipante: string;
-  nomeSquadra: string | null;
-  puntiTotali: number;
-  // punti presi nella giornata appena pubblicata
-  puntiGiornata: number;
-};
+// riga della classifica aggiornata dalla pubblicazione: in più i punti
+// presi nella giornata appena pubblicata
+export type RigaPubblicata = RigaClassifica & { puntiGiornata: number };
 
 export type Pubblicazione = {
   idGiornata: string;
   numero: number;
   dataAggiornamento: string;
-  classifica: RigaClassifica[];
+  classifica: RigaPubblicata[];
 };
 
 type RispostaElenco = {
