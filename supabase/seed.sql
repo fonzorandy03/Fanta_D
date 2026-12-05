@@ -398,3 +398,9 @@ join public.partita p on p.numero_giornata = 13 and p.squadra_casa_id = casa.id
 join public.scheda_di_giornata sc on sc.partecipazione_id = pa.id and sc.partita_id = p.id
 join public.squadra s on s.nome = v.squadra
 join public.calciatore c on c.squadra_id = s.id and c.cognome = v.cognome;
+
+
+-- ---------------------------------------------------------------------
+-- Girone G (card US_FD_38): è il girone dei casi TC_2.1. Non ha squadre.
+-- ---------------------------------------------------------------------
+insert into public.girone (nome) values ('Girone G');
