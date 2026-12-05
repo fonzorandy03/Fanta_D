@@ -37,3 +37,19 @@ test('invia la nuova password quando la conferma coincide', async () => {
   await expect(RecuperoCredenzialiControl.impostaNuovaPassword(password, password)).resolves.toEqual({ ok: true });
   expect(salvaNuovaPassword).toHaveBeenCalledWith(password);
 });
+
+test.each(['Breve1', 'solominuscole2026', 'SOLOMAIUSCOLE2026', 'SenzaNumero'])(
+  'rifiuta la password che non rispetta le regole: %s',
+  async (password) => {
+    await expect(RecuperoCredenzialiControl.impostaNuovaPassword(password, password)).resolves.toMatchObject({ ok: false });
+    expect(salvaNuovaPassword).not.toHaveBeenCalled();
+  },
+);
+
+test('mostra un messaggio specifico se la nuova password è uguale a quella attuale', async () => {
+  jest.mocked(salvaNuovaPassword).mockRejectedValueOnce({ code: 'same_password' });
+  const password = 'Esempio2026';
+  await expect(RecuperoCredenzialiControl.impostaNuovaPassword(password, password)).resolves.toEqual({
+    ok: false, errore: 'La nuova password deve essere diversa da quella attuale',
+  });
+});

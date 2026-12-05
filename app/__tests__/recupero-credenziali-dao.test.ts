@@ -62,3 +62,32 @@ test('un callback di recupero permette un solo salvataggio', async () => {
   expect(auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
   await expect(salvaNuovaPassword(password)).rejects.toThrow();
 });
+
+test('un errore temporaneo di invio viene restituito al Control', async () => {
+  const errore = { code: 'over_email_send_rate_limit' };
+  auth.resetPasswordForEmail.mockResolvedValueOnce({ error: errore });
+  await expect(inviaLinkRecupero('mario@example.test')).rejects.toBe(errore);
+});
+
+test('un evento di recupero per un token diverso non autorizza il salvataggio', async () => {
+  auth.exchangeCodeForSession.mockImplementationOnce(async () => {
+    notifica('PASSWORD_RECOVERY', { access_token: 'altro-token' });
+    return { data: { session }, error: null };
+  });
+  await expect(apriSessioneRecupero('codice')).rejects.toThrow('Link non valido');
+  await expect(salvaNuovaPassword('Esempio2026')).rejects.toThrow();
+  expect(auth.updateUser).not.toHaveBeenCalled();
+  expect(unsubscribe).toHaveBeenCalledTimes(1);
+});
+
+test('il cambio di sessione dopo la verifica blocca il salvataggio', async () => {
+  auth.exchangeCodeForSession.mockImplementationOnce(async () => {
+    notifica('PASSWORD_RECOVERY', session);
+    return { data: { session }, error: null };
+  });
+  await apriSessioneRecupero('codice');
+  auth.getSession.mockResolvedValueOnce({ data: { session: { access_token: 'altro-token' } }, error: null });
+
+  await expect(salvaNuovaPassword('Esempio2026')).rejects.toThrow('Sessione di recupero non valida');
+  expect(auth.updateUser).not.toHaveBeenCalled();
+});
