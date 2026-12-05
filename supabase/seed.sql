@@ -217,3 +217,184 @@ join public.squadra s on s.nome = v.squadra
 join public.calciatore ca on ca.squadra_id = s.id and ca.cognome = v.cognome;
 
 drop table schede_compilate;
+
+-- ---------------------------------------------------------------
+-- Classifica di lega (US_FD_07): la "Lega Irpinia" dei casi TC_4.3 (nel TCS "Lega dell'Irpinia",
+-- nome già usato dai test pgTAP),
+-- separata dalla Lega Demo, che resta com'è per le card US_FD_26 e US_FD_10.
+-- Regolamento +3 / -0,5 / 5. Utenti (password solo locale: Irpinia1!):
+--   mario.rossi92@fantad.local   Presidente        154,5 dopo la 12ª
+--   luca.bianchi@fantad.local    fanta-allenatore  168,5 dopo la 12ª
+--   anna.verdi@fantad.local      fanta-allenatore  161   dopo la 12ª
+-- Lega: ffffffff-0000-0000-0000-000000000001
+-- La 12ª giornata è pubblicata. La 13ª è pronta per il calcolo:
+--   Solofra - Sarnese 2-1   Rossi e Ferrara un gol, Esposito e Gallo ammoniti,
+--                           Romano un gol
+--   Cavese - Nocerina 1-1   Greco e Neri un gol, Bruno ammonito, Serra due volte
+--   mario  2-1 esatto 5 + Rossi 3 = 8;   0-0, nessun punto       -> 8
+--   luca   1-0: Ferrara 3 - 0,5 - 0,5 = 2;   2-0: Greco 3 - 1 = 2 -> 4
+--   anna   2-1 esatto 5 + 3 + 3 - 0,5 - 0,5 = 10;   1-1 esatto 5 -> 15
+-- Dopo la pubblicazione: anna 176, luca 172,5, mario 162,5.
+-- ---------------------------------------------------------------
+insert into public.girone (nome) values ('Girone I');
+
+insert into public.squadra (nome, citta, girone_id)
+select s.nome, s.citta, g.id
+from public.girone g
+cross join (values
+  ('Solofra', 'Solofra'), ('Sarnese', 'Sarno'), ('Cavese', 'Cava de'' Tirreni'), ('Nocerina', 'Nocera Inferiore')
+) as s (nome, citta)
+where g.nome = 'Girone I';
+
+insert into public.partita
+  (numero_giornata, data_ora, squadra_casa_id, squadra_ospite_id, stato, gol_casa, gol_ospite, statistiche_disponibili)
+select 13, date_trunc('hour', now()) - interval '2 days', casa.id, ospite.id, 'conclusa', m.gol_casa, m.gol_ospite, true
+from (values
+  ('Solofra', 'Sarnese', 2, 1),
+  ('Cavese', 'Nocerina', 1, 1)
+) as m (casa, ospite, gol_casa, gol_ospite)
+join public.squadra casa on casa.nome = m.casa
+join public.squadra ospite on ospite.nome = m.ospite;
+
+insert into public.calciatore (nome, cognome, ruolo, squadra_id)
+select c.nome, c.cognome, c.ruolo, s.id
+from (values
+  ('Solofra', 'Alessandro', 'Rossi', 'attaccante'),
+  ('Solofra', 'Ciro', 'Esposito', 'centrocampista'),
+  ('Solofra', 'Marco', 'Ferrara', 'attaccante'),
+  ('Solofra', 'Luigi', 'Marino', 'difensore'),
+  ('Solofra', 'Paolo', 'Vitale', 'portiere'),
+  ('Sarnese', 'Davide', 'Romano', 'attaccante'),
+  ('Sarnese', 'Enrico', 'Gallo', 'difensore'),
+  ('Sarnese', 'Fabio', 'Conti', 'centrocampista'),
+  ('Sarnese', 'Gianni', 'Ricci', 'difensore'),
+  ('Sarnese', 'Ugo', 'Costa', 'portiere'),
+  ('Cavese', 'Bruno', 'Greco', 'attaccante'),
+  ('Cavese', 'Carlo', 'Bruno', 'difensore'),
+  ('Cavese', 'Dario', 'Villa', 'centrocampista'),
+  ('Cavese', 'Elio', 'Fontana', 'difensore'),
+  ('Cavese', 'Franco', 'Moretti', 'portiere'),
+  ('Nocerina', 'Guido', 'Neri', 'attaccante'),
+  ('Nocerina', 'Ivo', 'Serra', 'difensore'),
+  ('Nocerina', 'Lino', 'Galli', 'centrocampista'),
+  ('Nocerina', 'Mauro', 'Testa', 'difensore'),
+  ('Nocerina', 'Nino', 'Bellini', 'portiere')
+) as c (squadra, nome, cognome, ruolo)
+join public.squadra s on s.nome = c.squadra;
+
+insert into public.prestazione (partita_id, calciatore_id, gol, ammonizioni)
+select p.id, c.id, v.gol, v.ammonizioni
+from (values
+  ('Solofra', 'Rossi', 1, 0), ('Solofra', 'Ferrara', 1, 0), ('Solofra', 'Esposito', 0, 1),
+  ('Sarnese', 'Romano', 1, 0), ('Sarnese', 'Gallo', 0, 1),
+  ('Cavese', 'Greco', 1, 0), ('Cavese', 'Bruno', 0, 1),
+  ('Nocerina', 'Neri', 1, 0), ('Nocerina', 'Serra', 0, 2)
+) as v (squadra, cognome, gol, ammonizioni)
+join public.squadra s on s.nome = v.squadra
+join public.calciatore c on c.squadra_id = s.id and c.cognome = v.cognome
+join public.partita p on p.numero_giornata = 13 and s.id in (p.squadra_casa_id, p.squadra_ospite_id);
+
+insert into auth.users (
+  instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+  confirmation_token, recovery_token, email_change_token_new, email_change
+)
+select
+  '00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated', u.email,
+  extensions.crypt('Irpinia1!', extensions.gen_salt('bf')), now(),
+  '{"provider": "email", "providers": ["email"]}',
+  jsonb_build_object('nome_utente', u.nome_utente, 'squadra_cuore_id', s.id), now(), now(),
+  '', '', '', ''
+from (values
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'mario.rossi92@fantad.local', 'mario.rossi92'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'luca.bianchi@fantad.local', 'luca_bianchi'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'anna.verdi@fantad.local', 'anna.verdi')
+) as u (id, email, nome_utente)
+join public.squadra s on s.nome = 'Solofra';
+
+insert into auth.identities (user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select id, id::text, jsonb_build_object('sub', id::text, 'email', email), 'email', now(), now(), now()
+from auth.users
+where id in ('f1111111-1111-1111-1111-111111111111', 'f2222222-2222-2222-2222-222222222222',
+             'f3333333-3333-3333-3333-333333333333');
+
+insert into public.lega (id, nome, girone_id, data_aggiornamento_classifica)
+select 'ffffffff-0000-0000-0000-000000000001', 'Lega Irpinia', id, date_trunc('hour', now()) - interval '6 days'
+from public.girone where nome = 'Girone I';
+
+insert into public.regolamento (lega_id) values ('ffffffff-0000-0000-0000-000000000001');
+
+insert into public.partecipazione (utente_id, lega_id, ruolo, punteggio_totale) values
+  ('f1111111-1111-1111-1111-111111111111', 'ffffffff-0000-0000-0000-000000000001', 'presidente', 154.5),
+  ('f2222222-2222-2222-2222-222222222222', 'ffffffff-0000-0000-0000-000000000001', 'fanta_allenatore', 168.5),
+  ('f3333333-3333-3333-3333-333333333333', 'ffffffff-0000-0000-0000-000000000001', 'fanta_allenatore', 161);
+
+insert into public.giornata_di_lega (id, lega_id, numero, stato) values
+  ('ffffffff-0000-0000-0000-000000000112', 'ffffffff-0000-0000-0000-000000000001', 12, 'conclusa'),
+  ('ffffffff-0000-0000-0000-000000000113', 'ffffffff-0000-0000-0000-000000000001', 13, 'aperta');
+
+insert into public.selezione (giornata_id, partita_id)
+select 'ffffffff-0000-0000-0000-000000000113', p.id
+from public.partita p
+join public.squadra casa on casa.id = p.squadra_casa_id
+where p.numero_giornata = 13 and casa.nome in ('Solofra', 'Cavese');
+
+insert into public.scheda_di_giornata
+  (lega_id, giornata_id, partecipazione_id, partita_id, stato,
+   gol_casa_pronostico, gol_ospite_pronostico, data_salvataggio)
+select pa.lega_id, 'ffffffff-0000-0000-0000-000000000113', pa.id, p.id, 'salvata',
+       v.gol_casa, v.gol_ospite, p.data_ora - interval '1 day'
+from (values
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Solofra', 2, 1),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Cavese', 0, 0),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Solofra', 1, 0),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Cavese', 2, 0),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Solofra', 2, 1),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Cavese', 1, 1)
+) as v (utente, casa, gol_casa, gol_ospite)
+join public.partecipazione pa
+  on pa.utente_id = v.utente and pa.lega_id = 'ffffffff-0000-0000-0000-000000000001'
+join public.squadra casa on casa.nome = v.casa
+join public.partita p on p.numero_giornata = 13 and p.squadra_casa_id = casa.id;
+
+insert into public.schieramento (scheda_id, calciatore_id)
+select sc.id, c.id
+from (values
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Solofra', 'Solofra', 'Rossi'),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Solofra', 'Solofra', 'Marino'),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Solofra', 'Solofra', 'Vitale'),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Solofra', 'Sarnese', 'Conti'),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Solofra', 'Sarnese', 'Ricci'),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Cavese', 'Cavese', 'Villa'),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Cavese', 'Cavese', 'Fontana'),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Cavese', 'Cavese', 'Moretti'),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Cavese', 'Nocerina', 'Galli'),
+  ('f1111111-1111-1111-1111-111111111111'::uuid, 'Cavese', 'Nocerina', 'Testa'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Solofra', 'Solofra', 'Ferrara'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Solofra', 'Solofra', 'Esposito'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Solofra', 'Sarnese', 'Gallo'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Solofra', 'Sarnese', 'Conti'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Solofra', 'Sarnese', 'Costa'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Cavese', 'Cavese', 'Greco'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Cavese', 'Cavese', 'Villa'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Cavese', 'Nocerina', 'Serra'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Cavese', 'Nocerina', 'Galli'),
+  ('f2222222-2222-2222-2222-222222222222'::uuid, 'Cavese', 'Nocerina', 'Bellini'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Solofra', 'Solofra', 'Rossi'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Solofra', 'Solofra', 'Ferrara'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Solofra', 'Solofra', 'Esposito'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Solofra', 'Sarnese', 'Gallo'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Solofra', 'Sarnese', 'Costa'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Cavese', 'Cavese', 'Villa'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Cavese', 'Cavese', 'Fontana'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Cavese', 'Cavese', 'Moretti'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Cavese', 'Nocerina', 'Testa'),
+  ('f3333333-3333-3333-3333-333333333333'::uuid, 'Cavese', 'Nocerina', 'Bellini')
+) as v (utente, casa, squadra, cognome)
+join public.partecipazione pa
+  on pa.utente_id = v.utente and pa.lega_id = 'ffffffff-0000-0000-0000-000000000001'
+join public.squadra casa on casa.nome = v.casa
+join public.partita p on p.numero_giornata = 13 and p.squadra_casa_id = casa.id
+join public.scheda_di_giornata sc on sc.partecipazione_id = pa.id and sc.partita_id = p.id
+join public.squadra s on s.nome = v.squadra
+join public.calciatore c on c.squadra_id = s.id and c.cognome = v.cognome;
