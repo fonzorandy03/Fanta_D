@@ -51,3 +51,13 @@ export async function creaLega(
   if (error) throw error;
   return data as string;
 }
+
+export type Girone = { id: number; nome: string };
+
+/** I gironi di Serie D, per il selettore del modulo "Crea nuova lega". */
+export async function leggiGironi(): Promise<Girone[]> {
+  const { data, error } = await client().from('girone').select('id,nome').order('nome');
+
+  if (error) throw error;
+  return data as Girone[];
+}
