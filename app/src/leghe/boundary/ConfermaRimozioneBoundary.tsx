@@ -6,9 +6,10 @@ type Proprieta = {
   conferma: () => void;
   annulla: () => void;
   caricamento: boolean;
+  errore?: string;
 };
 
-export function ConfermaRimozioneBoundary({ partecipante, conferma, annulla, caricamento }: Proprieta) {
+export function ConfermaRimozioneBoundary({ partecipante, conferma, annulla, caricamento, errore }: Proprieta) {
   return (
     <FoglioConferma
       visibile={partecipante !== undefined}
@@ -19,6 +20,7 @@ export function ConfermaRimozioneBoundary({ partecipante, conferma, annulla, car
       onAnnulla={annulla}
       pericoloso
       caricamento={caricamento}
+      errore={errore}
     />
   );
 }

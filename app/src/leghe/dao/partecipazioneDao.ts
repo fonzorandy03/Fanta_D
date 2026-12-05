@@ -12,11 +12,12 @@ type PartecipazioneRiga = Omit<PartecipanteLega, 'nomeUtente' | 'utenteId'> & {
 
 export async function leggiPartecipantiLega(idLega: string): Promise<PartecipanteLega[]> {
   const { supabase } = await import('@/lib/supabase');
-  const { data, error } = await supabase.rpc('elenca_partecipanti_lega', { p_lega_id: idLega })
-    .overrideTypes<PartecipazioneRiga[], { merge: false }>();
+  const { data, error } = await supabase.rpc('elenca_partecipanti_lega', { p_lega_id: idLega });
 
   if (error) throw error;
-  return data.map((riga) => ({
+  if (!Array.isArray(data)) throw new Error('elenco_partecipanti_non_valido');
+  const righe: PartecipazioneRiga[] = data;
+  return righe.map((riga) => ({
     id: riga.id,
     utenteId: riga.utente_id,
     nomeUtente: riga.nome_utente,

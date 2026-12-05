@@ -14,6 +14,7 @@ export type FoglioConfermaProps = {
   onAnnulla: () => void;
   pericoloso?: boolean;
   caricamento?: boolean;
+  errore?: string;
 };
 
 export function FoglioConferma({
@@ -25,6 +26,7 @@ export function FoglioConferma({
   onAnnulla,
   pericoloso = false,
   caricamento = false,
+  errore,
 }: FoglioConfermaProps) {
   const tema = useTheme();
   const areeSicure = useSafeAreaInsets();
@@ -51,7 +53,8 @@ export function FoglioConferma({
           <ThemedText accessibilityRole="header" type="subtitle" style={stili.titolo}>
             {titolo}
           </ThemedText>
-          <ThemedText style={[stili.testo, { color: tema.textSecondary }]}>{testo}</ThemedText>
+          <ThemedText style={{ color: tema.textSecondary }}>{testo}</ThemedText>
+          {errore && <ThemedText accessibilityRole="alert" style={{ color: tema.danger }}>{errore}</ThemedText>}
           <View style={stili.azioni}>
             <Pressable
               accessibilityRole="button"
@@ -87,7 +90,7 @@ export function FoglioConferma({
 
 const stili = StyleSheet.create({
   contenitore: { flex: 1, justifyContent: 'flex-end' },
-  overlay: { ...StyleSheet.absoluteFillObject },
+  overlay: StyleSheet.absoluteFill,
   foglio: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,

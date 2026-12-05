@@ -68,6 +68,7 @@ function ElencoPartecipanti({ idLega }: { idLega: string }) {
         impostaSelezionato(partecipante);
       } else {
         impostaPartecipanti((correnti) => correnti?.filter((riga) => riga.id !== partecipante.id));
+        impostaErroreRimozione('Il partecipante non è più disponibile per la rimozione.');
       }
     } finally {
       richiestaInCorso.current = false;
@@ -129,11 +130,16 @@ function ElencoPartecipanti({ idLega }: { idLega: string }) {
           )}
         </View>
       ))}
-      {erroreRimozione && <ThemedText accessibilityRole="alert">{erroreRimozione}</ThemedText>}
+      {!selezionato && erroreRimozione && <ThemedText accessibilityRole="alert">{erroreRimozione}</ThemedText>}
       <ConfermaRimozioneBoundary
         partecipante={selezionato}
         conferma={() => void confermaRimozione()}
-        annulla={() => { if (!inRimozione) impostaSelezionato(undefined); }}
+        annulla={() => {
+          if (richiestaInCorso.current) return;
+          impostaSelezionato(undefined);
+          impostaErroreRimozione(undefined);
+        }}
+        errore={erroreRimozione}
         caricamento={inRimozione}
       />
     </View>
