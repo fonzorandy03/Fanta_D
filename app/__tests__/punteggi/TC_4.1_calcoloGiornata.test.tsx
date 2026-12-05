@@ -152,6 +152,7 @@ it('TC_4.1_5 pronostico 2–1 esatto → 7,5 punti', async () => {
       /luca_bianchi, .*Risultato 2–1, pronostico 2–1, Pronostico 5 · calciatori 2,5, totale 7,5$/,
     ),
   ).toBeTruthy();
-  // "Pubblica" e la classifica sono della card US_FD_10
-  expect(screen.getByRole('button', { name: 'Pubblica', disabled: true })).toBeTruthy();
+  // dopo il calcolo il Presidente può pubblicare: la pubblicazione e la
+  // classifica (card US_FD_10) sono in TC_4.1_pubblicazioneGiornata.test.tsx
+  expect(screen.getByRole('button', { name: 'Pubblica', disabled: false })).toBeTruthy();
 });

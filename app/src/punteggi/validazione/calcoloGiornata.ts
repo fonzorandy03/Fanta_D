@@ -1,5 +1,6 @@
-// Controlli e messaggi del calcolo della giornata (UC-FD-07, passi 1-6).
-// I messaggi del server sono gli stessi della funzione calcola_giornata.
+// Controlli e messaggi del calcolo della giornata (UC-FD-07, passi 1-6) e
+// della pubblicazione (passi 7 e 8). I messaggi del server sono gli stessi
+// delle funzioni calcola_giornata e pubblica_giornata.
 export const MESSAGGI = {
   nessunaGiornata: 'Seleziona una giornata da calcolare',
   datiNonDisponibili: 'I dati della giornata non sono ancora disponibili. Riprova più tardi.',
@@ -9,6 +10,9 @@ export const MESSAGGI = {
   calcoloNonRiuscito: 'Calcolo non riuscito. Riprova più tardi.',
   elencoNonDisponibile: 'Giornate non disponibili. Riprova più tardi.',
   nessunaDaCalcolare: 'Non ci sono giornate da calcolare.',
+  soloPresidentePubblica: 'Solo il Presidente di Lega può pubblicare la giornata',
+  daCalcolare: 'Calcola la giornata prima di pubblicarla',
+  pubblicazioneNonRiuscita: 'Pubblicazione non riuscita. Riprova.',
 } as const;
 
 const ERRORI_DA_MOSTRARE: string[] = [
@@ -34,21 +38,35 @@ export function eDivieto(errore: unknown): boolean {
 export function messaggioErroreCalcolo(errore: unknown): string {
   if (eDivieto(errore)) return MESSAGGI.soloPresidente;
 
-  if (
-    errore &&
-    typeof errore === 'object' &&
-    'message' in errore &&
-    typeof errore.message === 'string' &&
-    ERRORI_DA_MOSTRARE.includes(errore.message)
-  ) {
-    return errore.message;
-  }
+  const messaggio = messaggioDelServer(errore);
+  return messaggio && ERRORI_DA_MOSTRARE.includes(messaggio) ? messaggio : MESSAGGI.calcoloNonRiuscito;
+}
 
-  return MESSAGGI.calcoloNonRiuscito;
+const ERRORI_PUBBLICAZIONE_DA_MOSTRARE: string[] = [MESSAGGI.giaPubblicata, MESSAGGI.daCalcolare];
+
+// 8.a: gli errori imprevisti diventano un messaggio che invita a riprovare.
+export function messaggioErrorePubblicazione(errore: unknown): string {
+  if (eDivieto(errore)) return MESSAGGI.soloPresidentePubblica;
+
+  const messaggio = messaggioDelServer(errore);
+  return messaggio && ERRORI_PUBBLICAZIONE_DA_MOSTRARE.includes(messaggio)
+    ? messaggio
+    : MESSAGGI.pubblicazioneNonRiuscita;
+}
+
+function messaggioDelServer(errore: unknown): string | undefined {
+  return errore && typeof errore === 'object' && 'message' in errore && typeof errore.message === 'string'
+    ? errore.message
+    : undefined;
 }
 
 // Per esempio "7,5", "0" o "-0,5". I punti sono multipli di 0,5, quindi
 // non serve arrotondare.
 export function formattaPunti(punti: number): string {
   return String(punti).replace('.', ',');
+}
+
+// Punti presi in una giornata, con il segno: "+15", "+0", "-0,5".
+export function formattaVariazione(punti: number): string {
+  return `${punti >= 0 ? '+' : ''}${formattaPunti(punti)}`;
 }

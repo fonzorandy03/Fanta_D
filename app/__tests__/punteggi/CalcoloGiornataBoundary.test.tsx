@@ -4,13 +4,16 @@ import CalcoloGiornataBoundary from '@/punteggi/boundary/CalcoloGiornataBoundary
 import {
   calcolaPunteggiGiornata,
   leggiGiornateDaCalcolare,
+  pubblicaPunteggiGiornata,
   type GiornataDaCalcolare,
+  type Pubblicazione,
 } from '@/punteggi/dao/calcoloDao';
 import { MESSAGGI } from '@/punteggi/validazione/calcoloGiornata';
 
 jest.mock('@/punteggi/dao/calcoloDao', () => ({
   calcolaPunteggiGiornata: jest.fn(),
   leggiGiornateDaCalcolare: jest.fn(),
+  pubblicaPunteggiGiornata: jest.fn(),
 }));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ canGoBack: () => false, back: jest.fn(), replace: jest.fn() }),
@@ -18,6 +21,7 @@ jest.mock('expo-router', () => ({
 
 const elenco = jest.mocked(leggiGiornateDaCalcolare);
 const calcola = jest.mocked(calcolaPunteggiGiornata);
+const pubblica = jest.mocked(pubblicaPunteggiGiornata);
 
 const GIORNATA: GiornataDaCalcolare = {
   id: 'giornata-1',
@@ -37,11 +41,29 @@ const SENZA_VOTI: GiornataDaCalcolare = {
 
 const RIEPILOGO = { idGiornata: 'giornata-1', numero: 1, schede: [] };
 
+const PUBBLICAZIONE: Pubblicazione = {
+  idGiornata: 'giornata-1',
+  numero: 1,
+  dataAggiornamento: '2026-12-05T10:00:00+00:00',
+  classifica: [
+    { posizione: 1, partecipante: 'presidente_demo', nomeSquadra: 'Lupi', puntiTotali: 7.5, puntiGiornata: 7.5 },
+    { posizione: 2, partecipante: 'allenatore_demo', nomeSquadra: null, puntiTotali: 2.5, puntiGiornata: 2.5 },
+  ],
+};
+
 const lista = (...giornate: GiornataDaCalcolare[]) => ({ lega: 'Lega Demo', giornate });
 
 const apri = () => render(<CalcoloGiornataBoundary idLega="lega-1" />);
 const scegli = async (nome: RegExp) => fireEvent.press(await screen.findByRole('radio', { name: nome }));
 const premiCalcola = () => fireEvent.press(screen.getByRole('button', { name: 'Calcola giornata' }));
+const premiPubblica = async () =>
+  fireEvent.press(await screen.findByRole('button', { name: 'Pubblica' }));
+
+async function calcolaLaPrima() {
+  await apri();
+  await scegli(/Giornata 1/);
+  await premiCalcola();
+}
 
 beforeEach(() => {
   jest.resetAllMocks();
@@ -72,13 +94,82 @@ it('dopo il calcolo mostra il riepilogo e la giornata risulta calcolata', async 
   expect(calcola).toHaveBeenCalledWith('giornata-1');
 });
 
-it('"Pubblica" è previsto ma non attivo', async () => {
-  await apri();
+it('dopo il calcolo "Pubblica" è attivo e avvisa che dopo non si ricalcola', async () => {
+  await calcolaLaPrima();
 
-  await scegli(/Giornata 1/);
-  await premiCalcola();
+  expect(await screen.findByRole('button', { name: 'Pubblica', disabled: false })).toBeTruthy();
+  expect(screen.getByText(/non si può più\s+ricalcolare/)).toBeTruthy();
+});
 
-  expect(await screen.findByRole('button', { name: 'Pubblica', disabled: true })).toBeTruthy();
+it('pubblica i punteggi del riepilogo e mostra la classifica aggiornata', async () => {
+  elenco
+    .mockResolvedValueOnce(lista(GIORNATA))
+    .mockResolvedValueOnce(lista({ ...GIORNATA, calcolata: true }))
+    .mockResolvedValueOnce(lista());
+  pubblica.mockResolvedValue(PUBBLICAZIONE);
+
+  await calcolaLaPrima();
+  await premiPubblica();
+
+  expect(
+    await screen.findByText('Punteggi della giornata 1 pubblicati: la classifica è aggiornata.'),
+  ).toBeTruthy();
+  expect(screen.getByLabelText('1°, presidente_demo · Lupi, 7,5 punti, +7,5 nella giornata 1')).toBeTruthy();
+  expect(screen.getByLabelText('2°, allenatore_demo, 2,5 punti, +2,5 nella giornata 1')).toBeTruthy();
+  expect(screen.queryByText('PUNTEGGI DELLA GIORNATA 1')).toBeNull();
+  // la giornata pubblicata esce dall'elenco
+  expect(screen.getByText(MESSAGGI.nessunaDaCalcolare)).toBeTruthy();
+  expect(pubblica).toHaveBeenCalledWith('giornata-1');
+});
+
+it('se la pubblicazione non riesce lo dice e permette di riprovare (8.a)', async () => {
+  elenco
+    .mockResolvedValueOnce(lista(GIORNATA))
+    .mockResolvedValue(lista({ ...GIORNATA, calcolata: true }));
+  pubblica.mockRejectedValueOnce(new Error('Network request failed')).mockResolvedValueOnce(PUBBLICAZIONE);
+
+  await calcolaLaPrima();
+  await premiPubblica();
+
+  expect(await screen.findByText(MESSAGGI.pubblicazioneNonRiuscita)).toBeTruthy();
+  expect(screen.getByText('PUNTEGGI DELLA GIORNATA 1')).toBeTruthy();
+  expect(screen.queryByText('CLASSIFICA DI LEGA')).toBeNull();
+
+  await premiPubblica();
+
+  expect(await screen.findByText('CLASSIFICA DI LEGA')).toBeTruthy();
+  expect(screen.queryByText(MESSAGGI.pubblicazioneNonRiuscita)).toBeNull();
+  expect(pubblica).toHaveBeenCalledTimes(2);
+});
+
+it('se la risposta si perde ma la giornata risulta pubblicata non fa riprovare', async () => {
+  elenco
+    .mockResolvedValueOnce(lista(GIORNATA))
+    .mockResolvedValueOnce(lista({ ...GIORNATA, calcolata: true }))
+    .mockResolvedValueOnce(lista());
+  pubblica.mockRejectedValue(new Error('Network request failed'));
+
+  await calcolaLaPrima();
+  await premiPubblica();
+
+  expect(await screen.findByText(MESSAGGI.giaPubblicata)).toBeTruthy();
+  expect(screen.queryByText('PUNTEGGI DELLA GIORNATA 1')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Pubblica' })).toBeNull();
+});
+
+it('scegliendo un’altra giornata la classifica pubblicata sparisce', async () => {
+  elenco
+    .mockResolvedValueOnce(lista(GIORNATA, SENZA_VOTI))
+    .mockResolvedValueOnce(lista({ ...GIORNATA, calcolata: true }, SENZA_VOTI))
+    .mockResolvedValueOnce(lista(SENZA_VOTI));
+  pubblica.mockResolvedValue(PUBBLICAZIONE);
+
+  await calcolaLaPrima();
+  await premiPubblica();
+  await screen.findByText('CLASSIFICA DI LEGA');
+  await scegli(/Giornata 3/);
+
+  expect(screen.queryByText('CLASSIFICA DI LEGA')).toBeNull();
 });
 
 it('avvisa che una giornata già calcolata verrà aggiornata e la ricalcola', async () => {

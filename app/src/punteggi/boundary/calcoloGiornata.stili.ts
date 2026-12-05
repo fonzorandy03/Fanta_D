@@ -22,6 +22,7 @@ export const stiliCalcolo = StyleSheet.create({
     paddingVertical: 12,
   },
   totale: { color: '#1F5F99', fontSize: 22, lineHeight: 28, fontWeight: '800' },
-  pulsanteSpento: { backgroundColor: '#9AA3B0' },
+  posizione: { minWidth: 32, color: '#2E323B', fontSize: 18, lineHeight: 24, fontWeight: '800' },
+  pubblicazione: { gap: 8 },
   nota: { color: '#5A6270', fontSize: 13, lineHeight: 18, textAlign: 'center' },
 });
