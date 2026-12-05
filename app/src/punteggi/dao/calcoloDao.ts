@@ -26,6 +26,22 @@ export type SchedaCalcolata = {
 
 export type Riepilogo = { idGiornata: string; numero: number; schede: SchedaCalcolata[] };
 
+export type RigaClassifica = {
+  posizione: number;
+  partecipante: string;
+  nomeSquadra: string | null;
+  puntiTotali: number;
+  // punti presi nella giornata appena pubblicata
+  puntiGiornata: number;
+};
+
+export type Pubblicazione = {
+  idGiornata: string;
+  numero: number;
+  dataAggiornamento: string;
+  classifica: RigaClassifica[];
+};
+
 type RispostaElenco = {
   lega: string;
   giornate: {
@@ -53,6 +69,19 @@ type RispostaCalcolo = {
     punti_pronostico: number;
     punti_calciatori: number;
     totale: number;
+  }[];
+};
+
+type RispostaPubblicazione = {
+  giornata_id: string;
+  numero: number;
+  data_aggiornamento: string;
+  classifica: {
+    posizione: number;
+    partecipante: string;
+    nome_squadra: string | null;
+    punti_totali: number;
+    punti_giornata: number;
   }[];
 };
 
@@ -105,6 +134,26 @@ export async function calcolaPunteggiGiornata(idGiornata: string): Promise<Riepi
       puntiPronostico: scheda.punti_pronostico,
       puntiCalciatori: scheda.punti_calciatori,
       totale: scheda.totale,
+    })),
+  };
+}
+
+export async function pubblicaPunteggiGiornata(idGiornata: string): Promise<Pubblicazione> {
+  const { data, error } = await client().rpc('pubblica_giornata', { p_giornata_id: idGiornata });
+
+  if (error) throw error;
+
+  const risposta = data as RispostaPubblicazione;
+  return {
+    idGiornata: risposta.giornata_id,
+    numero: risposta.numero,
+    dataAggiornamento: risposta.data_aggiornamento,
+    classifica: risposta.classifica.map((riga) => ({
+      posizione: riga.posizione,
+      partecipante: riga.partecipante,
+      nomeSquadra: riga.nome_squadra,
+      puntiTotali: riga.punti_totali,
+      puntiGiornata: riga.punti_giornata,
     })),
   };
 }
