@@ -126,3 +126,94 @@ from (values
   ('Sporting Gargano', 'Leonardo', 'Grasso', 'attaccante')
 ) as c (squadra, nome, cognome, ruolo)
 join public.squadra s on s.nome = c.squadra;
+
+-- ---------------------------------------------------------------
+-- Calcolo dei punteggi (US_FD_26), regolamento +3 / -0,5 / 5
+--
+-- Giornata 1, pronta per il calcolo:
+--   presidente  Virtus Valle - Sporting Gargano   2-1 esatto    7,5
+--   allenatore  Virtus Valle - Sporting Gargano   1-1           2,5
+--   entrambi    Audax Torre Alta - Libertas Murgia non compilata  0
+-- Giornata 3, giocata 2 giorni fa: di una partita mancano le statistiche
+-- (caso 4.b). È numerata dopo la 2 per non toccare i dati qui sopra.
+-- ---------------------------------------------------------------
+insert into public.partita (numero_giornata, data_ora, squadra_casa_id, squadra_ospite_id, stato, gol_casa, gol_ospite, statistiche_disponibili)
+select 3, date_trunc('hour', now()) - interval '2 days', casa.id, ospite.id, 'conclusa', m.gol_casa, m.gol_ospite, m.statistiche
+from (values
+  ('Virtus Valle',    'Porto Adriatico FC', 1, 0, true),
+  ('Libertas Murgia', 'Audax Torre Alta',   2, 2, false)
+) as m (casa, ospite, gol_casa, gol_ospite, statistiche)
+join public.squadra casa on casa.nome = m.casa
+join public.squadra ospite on ospite.nome = m.ospite;
+
+update public.partita set statistiche_disponibili = true where numero_giornata = 1;
+
+-- Prestazioni: i calciatori senza riga non hanno né gol né ammonizioni
+insert into public.prestazione (partita_id, calciatore_id, gol, ammonizioni)
+select p.id, c.id, v.gol, v.ammonizioni
+from (values
+  (1, 'Virtus Valle',     'Amato',    1, 0),
+  (1, 'Virtus Valle',     'De Feo',   1, 0),
+  (1, 'Virtus Valle',     'Esposito', 0, 1),
+  (1, 'Sporting Gargano', 'Sartori',  1, 0),
+  (3, 'Virtus Valle',     'De Feo',   1, 0)
+) as v (giornata, squadra, cognome, gol, ammonizioni)
+join public.squadra s on s.nome = v.squadra
+join public.calciatore c on c.squadra_id = s.id and c.cognome = v.cognome
+join public.partita p on p.numero_giornata = v.giornata and s.id in (p.squadra_casa_id, p.squadra_ospite_id);
+
+insert into public.giornata_di_lega (id, lega_id, numero) values
+  ('dddddddd-0000-0000-0000-000000000101', 'dddddddd-0000-0000-0000-000000000001', 1),
+  ('dddddddd-0000-0000-0000-000000000103', 'dddddddd-0000-0000-0000-000000000001', 3);
+
+-- Partite scelte: due per giornata
+insert into public.selezione (giornata_id, partita_id)
+select g.id, p.id
+from (values
+  (1, 'Virtus Valle'), (1, 'Audax Torre Alta'),
+  (3, 'Virtus Valle'), (3, 'Libertas Murgia')
+) as v (giornata, casa)
+join public.squadra casa on casa.nome = v.casa
+join public.partita p on p.numero_giornata = v.giornata and p.squadra_casa_id = casa.id
+join public.giornata_di_lega g
+  on g.lega_id = 'dddddddd-0000-0000-0000-000000000001' and g.numero = v.giornata;
+
+insert into public.scheda_di_giornata (lega_id, giornata_id, partecipazione_id, partita_id)
+select g.lega_id, g.id, pa.id, s.partita_id
+from public.giornata_di_lega g
+join public.selezione s on s.giornata_id = g.id
+join public.partecipazione pa on pa.lega_id = g.lega_id
+where g.lega_id = 'dddddddd-0000-0000-0000-000000000001';
+
+-- Le due schede compilate di Virtus Valle - Sporting Gargano
+create temp table schede_compilate as
+select sc.id, v.gol_casa, v.gol_ospite, p.data_ora
+from (values
+  ('d1111111-1111-1111-1111-111111111111'::uuid, 2, 1),
+  ('d2222222-2222-2222-2222-222222222222'::uuid, 1, 1)
+) as v (utente, gol_casa, gol_ospite)
+join public.partecipazione pa on pa.utente_id = v.utente
+join public.scheda_di_giornata sc on sc.partecipazione_id = pa.id
+join public.giornata_di_lega g on g.id = sc.giornata_id and g.numero = 1
+join public.partita p on p.id = sc.partita_id
+join public.squadra casa on casa.id = p.squadra_casa_id and casa.nome = 'Virtus Valle';
+
+update public.scheda_di_giornata sc
+set stato = 'salvata',
+    gol_casa_pronostico = c.gol_casa,
+    gol_ospite_pronostico = c.gol_ospite,
+    data_salvataggio = c.data_ora - interval '1 day'
+from schede_compilate c
+where sc.id = c.id;
+
+insert into public.schieramento (scheda_id, calciatore_id)
+select c.id, ca.id
+from schede_compilate c
+cross join (values
+  ('Virtus Valle', 'Amato'), ('Virtus Valle', 'Esposito'), ('Virtus Valle', 'Russo'),
+  ('Sporting Gargano', 'Longo'), ('Sporting Gargano', 'Rizzo')
+) as v (squadra, cognome)
+join public.squadra s on s.nome = v.squadra
+join public.calciatore ca on ca.squadra_id = s.id and ca.cognome = v.cognome;
+
+drop table schede_compilate;
