@@ -61,3 +61,36 @@ export async function leggiGironi(): Promise<Girone[]> {
   if (error) throw error;
   return data as Girone[];
 }
+
+export type MembroLega = { id: string; nomeUtente: string; presidente: boolean };
+
+/**
+ * Chi partecipa alla lega, Presidente per primo. I nomi vengono dalla vista
+ * classifica_di_lega: la RLS di utente nasconde i profili degli altri.
+ */
+export async function leggiPartecipanti(idLega: string): Promise<MembroLega[]> {
+  const [ruoli, nomi] = await Promise.all([
+    client().from('partecipazione').select('utente_id,ruolo').eq('lega_id', idLega),
+    client().from('classifica_di_lega').select('utente_id,nome_utente').eq('lega_id', idLega),
+  ]);
+
+  if (ruoli.error) throw ruoli.error;
+  if (nomi.error) throw nomi.error;
+
+  const nomePerUtente = new Map(
+    (nomi.data as { utente_id: string; nome_utente: string }[]).map((riga) => [
+      riga.utente_id,
+      riga.nome_utente,
+    ]),
+  );
+  return (ruoli.data as { utente_id: string; ruolo: string }[])
+    .map(({ utente_id, ruolo }) => ({
+      id: utente_id,
+      nomeUtente: nomePerUtente.get(utente_id) ?? '',
+      presidente: ruolo === 'presidente',
+    }))
+    .sort(
+      (a, b) =>
+        Number(b.presidente) - Number(a.presidente) || a.nomeUtente.localeCompare(b.nomeUtente),
+    );
+}
