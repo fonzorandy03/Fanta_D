@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { SelettoreGirone } from '@/leghe/boundary/SelettoreGirone';
 import { SezioneRegolamento } from '@/leghe/boundary/SezioneRegolamento';
 import { CreazioneLegaControl, MESSAGGIO_SALVATAGGIO } from '@/leghe/control/CreazioneLegaControl';
 import { validaNomeLega } from '@/leghe/validazione/nomeLega';
@@ -44,6 +45,7 @@ export default function FormCreazioneLegaBoundary() {
   const [altroErrore, impostaAltroErrore] = useState<string>();
   const [regolamento, impostaRegolamento] = useState(REGOLAMENTO_PREDEFINITO);
   const [erroriRegolamento, impostaErroriRegolamento] = useState<ErroriRegolamento>({});
+  const [gironeId, impostaGironeId] = useState<number>();
   const [invio, impostaInvio] = useState(false);
   const invioInCorso = useRef(false);
 
@@ -64,8 +66,7 @@ export default function FormCreazioneLegaBoundary() {
     invioInCorso.current = true;
     impostaInvio(true);
     try {
-      // il selettore del girone arriverà con la sua user story
-      const esito = await CreazioneLegaControl.creaLega(validazione.nome, undefined, regolamento);
+      const esito = await CreazioneLegaControl.creaLega(validazione.nome, gironeId, regolamento);
 
       if (esito.ok) {
         tornaAllaHome();
@@ -145,6 +146,16 @@ export default function FormCreazioneLegaBoundary() {
             }}
           />
 
+          <SelettoreGirone
+            gironeId={gironeId}
+            errore={altroErrore}
+            disabilitato={invio}
+            onSeleziona={(id) => {
+              impostaGironeId(id);
+              impostaAltroErrore(undefined);
+            }}
+          />
+
           <View style={stili.avviso}>
             <Text style={stili.testoAvviso}>
               Creando la lega ne diventerai il Presidente di Lega e potrai invitare altri utenti.
@@ -152,11 +163,6 @@ export default function FormCreazioneLegaBoundary() {
           </View>
 
           <View style={stili.piede}>
-            {altroErrore && (
-              <Text accessibilityRole="alert" style={stili.testoErrore}>
-                {altroErrore}
-              </Text>
-            )}
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: invio, busy: invio }}
