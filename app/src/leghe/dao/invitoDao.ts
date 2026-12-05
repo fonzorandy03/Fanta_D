@@ -33,3 +33,26 @@ export async function leggiInviti(idLega: string): Promise<InvitoInviato[]> {
   if (error) throw error;
   return data.map((riga) => ({ id: riga.id, email: riga.email_destinatario, stato: riga.stato }));
 }
+
+export type RichiestaPartecipazione = { id: string; nomeUtente: string };
+
+export async function leggiRichiesteLega(idLega: string): Promise<RichiestaPartecipazione[]> {
+  const { supabase } = await import('@/lib/supabase');
+  const { data, error } = await supabase.rpc('elenca_richieste_lega', { p_lega_id: idLega });
+  if (error) throw new Error(error.code === '42501' ? 'presidente_richiesto' : error.message);
+  if (!Array.isArray(data)) throw new Error('risposta_richieste_non_valida');
+  return data.map(({ id, nome_utente }: { id: string; nome_utente: string }) => ({ id, nomeUtente: nome_utente }));
+}
+
+export async function decidiRichiestaLega(idInvito: string, accetta: boolean): Promise<void> {
+  const { supabase } = await import('@/lib/supabase');
+  const { error } = await supabase.rpc('decidi_richiesta_lega', {
+    p_invito_id: idInvito,
+    p_accetta: accetta,
+  });
+  if (error) {
+    if (error.code === '42501') throw new Error('presidente_richiesto');
+    if (error.code === 'P2025') throw new Error('richiesta_non_disponibile');
+    throw error;
+  }
+}

@@ -1,4 +1,11 @@
-import { inviaInvitoEmail, leggiInviti, type InvitoInviato } from '@/leghe/dao/invitoDao';
+import {
+  decidiRichiestaLega,
+  inviaInvitoEmail,
+  leggiInviti,
+  leggiRichiesteLega,
+  type InvitoInviato,
+  type RichiestaPartecipazione,
+} from '@/leghe/dao/invitoDao';
 import { validaEmailInvito } from '@/leghe/validazione/emailInvito';
 
 type Esito<T> = { ok: true; dati: T } | { ok: false; errore: string };
@@ -13,6 +20,22 @@ const messaggiInvio = new Map([
   ['destinatario_assente', 'Nessun utente registrato con questa email'],
   ['invito_duplicato', 'L’utente fa già parte della lega o ha già un invito in attesa'],
 ]);
+
+const ACCESSO_RICHIESTE_NEGATO = 'Solo il Presidente della lega può gestire le richieste.';
+
+async function decidiRichiesta(idInvito: string, accetta: boolean): Promise<Esito<void>> {
+  try {
+    await decidiRichiestaLega(idInvito, accetta);
+    return { ok: true, dati: undefined };
+  } catch (errore) {
+    const codice = errore instanceof Error ? errore.message : '';
+    if (codice === 'presidente_richiesto') return { ok: false, errore: ACCESSO_RICHIESTE_NEGATO };
+    if (codice === 'richiesta_non_disponibile') {
+      return { ok: false, errore: 'La richiesta non è più in attesa di approvazione.' };
+    }
+    return { ok: false, errore: 'Impossibile aggiornare la richiesta. Riprova più tardi.' };
+  }
+}
 
 export const GestioneInvitoControl = {
   async inviaInvito(idLega: string, emailDestinatario: string): Promise<Esito<string>> {
@@ -37,5 +60,25 @@ export const GestioneInvitoControl = {
           ? ACCESSO_NEGATO : 'Impossibile caricare gli inviti. Riprova più tardi.',
       };
     }
+  },
+
+  async elencoRichieste(idLega: string): Promise<Esito<RichiestaPartecipazione[]>> {
+    try {
+      return { ok: true, dati: await leggiRichiesteLega(idLega) };
+    } catch (errore) {
+      return {
+        ok: false,
+        errore: errore instanceof Error && errore.message === 'presidente_richiesto'
+          ? ACCESSO_RICHIESTE_NEGATO : 'Impossibile caricare le richieste. Riprova più tardi.',
+      };
+    }
+  },
+
+  accettaRichiesta(idInvito: string): Promise<Esito<void>> {
+    return decidiRichiesta(idInvito, true);
+  },
+
+  rifiutaRichiesta(idInvito: string): Promise<Esito<void>> {
+    return decidiRichiesta(idInvito, false);
   },
 };
