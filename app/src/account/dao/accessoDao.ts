@@ -10,8 +10,11 @@ export async function accediConPassword(email: string, password: string) {
 
 export type TipoAccount = 'standard' | 'amministratore';
 
-export async function leggiTipoAccount(idUtente: string): Promise<TipoAccount> {
-  const { supabase } = await import('@/lib/supabase');
+export async function leggiTipoAccount(
+  idUtente: string,
+  caricaClient: () => Promise<typeof import('@/lib/supabase')> = () => import('@/lib/supabase'),
+): Promise<TipoAccount> {
+  const { supabase } = await caricaClient();
   const { data, error } = await supabase.from('utente')
     .select('tipo_account')
     .eq('id', idUtente)

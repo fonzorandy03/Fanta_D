@@ -5,9 +5,15 @@ import { leggiTipoAccount, type TipoAccount } from '@/account/dao/accessoDao';
 
 type StatoSessione = 'caricamento' | 'ospite' | 'errore' | TipoAccount;
 
-const SessioneContext = createContext<{ stato: StatoSessione; riprova: () => void } | null>(null);
+type ValoreSessione = { stato: StatoSessione; utenteId?: string; riprova: () => void };
 
-export function SessioneProvider({ children }: PropsWithChildren) {
+const SessioneContext = createContext<ValoreSessione | null>(null);
+const caricaSupabase = () => import('@/lib/supabase');
+
+export function SessioneProvider({
+  children,
+  caricaClient = caricaSupabase,
+}: PropsWithChildren<{ caricaClient?: typeof caricaSupabase }>) {
   const [sessione, impostaSessione] = useState<Session | null>();
   const [tipo, impostaTipo] = useState<{ id: string; stato: TipoAccount | 'errore' }>();
   const [tentativo, impostaTentativo] = useState(0);
@@ -18,7 +24,7 @@ export function SessioneProvider({ children }: PropsWithChildren) {
     let annullaIscrizione: (() => void) | undefined;
 
     async function osservaSessione() {
-      const client = await import('@/lib/supabase').catch(() => undefined);
+      const client = await caricaClient().catch(() => undefined);
       if (!attivo) return;
       if (!client) {
         impostaSessione(null);
@@ -39,7 +45,7 @@ export function SessioneProvider({ children }: PropsWithChildren) {
       attivo = false;
       annullaIscrizione?.();
     };
-  }, []);
+  }, [caricaClient]);
 
   useEffect(() => {
     if (!id) return;
@@ -61,7 +67,7 @@ export function SessioneProvider({ children }: PropsWithChildren) {
     impostaTentativo((numero) => numero + 1);
   }
 
-  return <SessioneContext.Provider value={{ stato, riprova }}>{children}</SessioneContext.Provider>;
+  return <SessioneContext.Provider value={{ stato, utenteId: id, riprova }}>{children}</SessioneContext.Provider>;
 }
 
 export function useSessione() {
