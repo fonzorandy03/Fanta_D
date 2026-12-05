@@ -13,7 +13,7 @@ import {
   leggiGiornateDaCalcolare,
   pubblicaPunteggiGiornata,
   type GiornataDaCalcolare,
-  type RigaClassifica,
+  type RigaPubblicata,
   type SchedaCalcolata,
 } from '@/punteggi/dao/calcoloDao';
 import { validaSelezioneGiornata } from '@/punteggi/validazione/calcoloGiornata';
@@ -54,7 +54,7 @@ const SOLOFRA_SARNESE = {
 
 // Prima il calcolo, poi la pubblicazione che restituisce la classifica:
 // dopo la pubblicazione la giornata esce dall'elenco.
-function conCalcoloEPubblicazione(scheda: SchedaCalcolata, classifica: RigaClassifica[]) {
+function conCalcoloEPubblicazione(scheda: SchedaCalcolata, classifica: RigaPubblicata[]) {
   elenco
     .mockResolvedValueOnce({ lega: LEGA, giornate: [DODICESIMA] })
     .mockResolvedValueOnce({ lega: LEGA, giornate: [{ ...DODICESIMA, calcolata: true }] })
