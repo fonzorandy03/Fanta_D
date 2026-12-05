@@ -1,5 +1,6 @@
 import { creaLega } from '@/leghe/dao/legaDao';
 import { validaNomeLega } from '@/leghe/validazione/nomeLega';
+import { validaRegolamento, type Regolamento } from '@/leghe/validazione/regolamento';
 
 export const MESSAGGIO_GIRONE = 'Seleziona il girone di Serie D di riferimento';
 export const MESSAGGIO_SALVATAGGIO = 'Salvataggio non riuscito. Riprova più tardi.';
@@ -9,7 +10,15 @@ const MASSIMO_SMALLINT = 32767;
 
 export type EsitoCreazioneLega =
   | { ok: true; id: string }
-  | { ok: false; nome?: string; girone?: string; generale?: string };
+  | {
+      ok: false;
+      nome?: string;
+      girone?: string;
+      generale?: string;
+      bonusGol?: string;
+      malusAmmonizione?: string;
+      bonusPronosticoEsatto?: string;
+    };
 
 function gironeValido(gironeId: number | undefined): gironeId is number {
   return (
@@ -21,21 +30,31 @@ function gironeValido(gironeId: number | undefined): gironeId is number {
 }
 
 export const CreazioneLegaControl = {
-  // UC-FD-01: la lega si salva solo se nome e girone sono validi
-  async creaLega(nomeLega: string, gironeId?: number): Promise<EsitoCreazioneLega> {
+  // UC-FD-01: la lega si salva solo se nome e girone sono validi, e il
+  // regolamento quando è indicato (altrimenti valgono i default del database)
+  async creaLega(
+    nomeLega: string,
+    gironeId?: number,
+    regolamento?: Regolamento,
+  ): Promise<EsitoCreazioneLega> {
     const nome = validaNomeLega(nomeLega);
     const girone = gironeValido(gironeId);
+    const errori = regolamento ? validaRegolamento(regolamento) : {};
 
-    if (!nome.ok || !girone) {
+    if (!nome.ok || !girone || Object.keys(errori).length > 0) {
       return {
         ok: false,
         nome: nome.ok ? undefined : nome.errore,
         girone: girone ? undefined : MESSAGGIO_GIRONE,
+        ...errori,
       };
     }
 
     try {
-      return { ok: true, id: await creaLega(nome.nome, gironeId) };
+      const id = regolamento
+        ? await creaLega(nome.nome, gironeId, regolamento)
+        : await creaLega(nome.nome, gironeId);
+      return { ok: true, id };
     } catch {
       return { ok: false, generale: MESSAGGIO_SALVATAGGIO };
     }

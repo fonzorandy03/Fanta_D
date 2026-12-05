@@ -1,3 +1,5 @@
+import type { Regolamento } from '@/leghe/validazione/regolamento';
+
 type LegaRiga = { id: string; nome: string; partecipazione: { ruolo: string }[] };
 
 export async function leggiLegheUtente(idLega?: string) {
@@ -27,11 +29,23 @@ function client() {
   return (require('@/lib/supabase') as typeof import('@/lib/supabase')).supabase;
 }
 
-/** Salva lega, regolamento predefinito e Presidente in un'unica operazione (crea_lega). */
-export async function creaLega(nome: string, gironeId: number): Promise<string> {
+/**
+ * Salva lega, regolamento e Presidente in un'unica operazione (crea_lega).
+ * Senza regolamento valgono i default del database.
+ */
+export async function creaLega(
+  nome: string,
+  gironeId: number,
+  regolamento?: Regolamento,
+): Promise<string> {
   const { data, error } = await client().rpc('crea_lega', {
     p_nome: nome,
     p_girone_id: gironeId,
+    ...(regolamento && {
+      p_bonus_gol: regolamento.bonusGol,
+      p_malus_ammonizione: regolamento.malusAmmonizione,
+      p_bonus_pronostico_esatto: regolamento.bonusPronosticoEsatto,
+    }),
   });
 
   if (error) throw error;
