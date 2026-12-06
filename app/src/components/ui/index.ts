@@ -1,1 +1,11 @@
+export { Avatar, inizialeDi } from './Avatar';
+export { EtichettaSezione } from './EtichettaSezione';
 export { FoglioConferma, type FoglioConfermaProps } from './FoglioConferma';
+export { Icona, type NomeIcona } from './Icona';
+export { Intestazione } from './Intestazione';
+export { MessaggioErrore } from './MessaggioErrore';
+export { Pillola, type TonoPillola } from './Pillola';
+export { PulsantePrincipale, PulsanteSecondario } from './Pulsante';
+export { RiquadroInfo } from './RiquadroInfo';
+export { Scheda } from './Scheda';
+export { Schermata } from './Schermata';

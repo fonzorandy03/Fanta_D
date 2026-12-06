@@ -1,0 +1,74 @@
+// Intestazione dei mockup: blu scura con sfumatura, angoli inferiori
+// arrotondati, titolo bianco, sottotitolo piccolo e, se serve, il pulsante
+// indietro quadrato a sinistra.
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+import { Raggi, Tipografia } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
+
+import { Icona } from './Icona';
+
+type Proprieta = {
+  titolo: string;
+  sottotitolo?: string;
+  onIndietro?: () => void;
+};
+
+export function Intestazione({ titolo, sottotitolo, onIndietro }: Proprieta) {
+  const tema = useTheme();
+  const sfumatura = `linear-gradient(135deg, ${tema.intestazioneDa}, ${tema.intestazioneA})`;
+  // la sfumatura è nello stile di React Native, senza librerie: dove non è
+  // supportata resta il colore pieno
+  const sfondo = {
+    backgroundColor: tema.intestazioneA,
+    ...(Platform.OS === 'web' ? { backgroundImage: sfumatura } : { experimental_backgroundImage: sfumatura }),
+  } as ViewStyle;
+
+  return (
+    <View style={[stili.intestazione, sfondo]}>
+      <SafeAreaView edges={['top', 'left', 'right']} style={stili.riga}>
+        {onIndietro && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Indietro"
+            onPress={onIndietro}
+            style={({ pressed }) => [stili.indietro, pressed && stili.premuto]}>
+            <Icona nome="indietro" colore={tema.testoSuIntestazione} dimensione={20} />
+          </Pressable>
+        )}
+        <View style={stili.titoli}>
+          <Text accessibilityRole="header" style={[stili.titolo, { color: tema.testoSuIntestazione }]}>
+            {titolo}
+          </Text>
+          {sottotitolo && (
+            <Text style={[stili.sottotitolo, { color: tema.testoSuIntestazione }]}>{sottotitolo}</Text>
+          )}
+        </View>
+      </SafeAreaView>
+    </View>
+  );
+}
+
+const stili = StyleSheet.create({
+  intestazione: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 20,
+    borderBottomLeftRadius: Raggi.intestazione,
+    borderBottomRightRadius: Raggi.intestazione,
+  },
+  riga: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  indietro: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: Raggi.medio,
+    backgroundColor: 'rgba(255, 255, 255, 0.15)',
+  },
+  premuto: { opacity: 0.7 },
+  titoli: { flex: 1 },
+  titolo: Tipografia.titoloSchermata,
+  sottotitolo: { ...Tipografia.sottotitolo, opacity: 0.85 },
+});
