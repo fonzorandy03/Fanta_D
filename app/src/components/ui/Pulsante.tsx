@@ -29,6 +29,8 @@ type Proprieta = {
   /** "accento" è il pulsante arancione (testo scuro: il bianco sull'arancione non si legge). */
   tono?: 'primario' | 'accento';
   testID?: string;
+  /** Nome per i lettori di schermo, se serve più contesto del testo visibile ("Rimuovi mario"). */
+  accessibilityLabel?: string;
   /** Ruolo per i lettori di schermo; di norma "link" con href e "button" senza. */
   ruolo?: 'button' | 'link';
 };
@@ -44,6 +46,7 @@ export function PulsantePrincipale({
   tono = 'primario',
   testID,
   ruolo,
+  accessibilityLabel,
 }: Proprieta) {
   const tema = useTheme();
   const spento = disabilitato || caricamento;
@@ -53,7 +56,7 @@ export function PulsantePrincipale({
   return conCollegamento(href, (
     <Pressable
       accessibilityRole={ruolo ?? (href ? 'link' : 'button')}
-      accessibilityLabel={etichetta}
+      accessibilityLabel={accessibilityLabel ?? etichetta}
       accessibilityState={{ disabled: !!spento, busy: !!caricamento }}
       disabled={spento}
       onPress={onPress}
@@ -90,6 +93,7 @@ export function PulsanteSecondario({
   disabilitato,
   tono = 'neutro',
   testID,
+  accessibilityLabel,
 }: PropSecondario) {
   const tema = useTheme();
   const colore = tono === 'blu' ? tema.link : tono === 'pericolo' ? tema.danger : tema.testoForte;
@@ -98,7 +102,7 @@ export function PulsanteSecondario({
   return conCollegamento(href, (
     <Pressable
       accessibilityRole={href ? 'link' : 'button'}
-      accessibilityLabel={etichetta}
+      accessibilityLabel={accessibilityLabel ?? etichetta}
       accessibilityState={{ disabled: !!disabilitato }}
       disabled={disabilitato}
       onPress={onPress}
