@@ -256,6 +256,25 @@ from (values
 join public.squadra casa on casa.nome = m.casa
 join public.squadra ospite on ospite.nome = m.ospite;
 
+-- Calendario delle partite in casa (US_FD_09, FD-MU-6 e FD-MU-20): partite future
+-- del Girone I, alle 14:30 del giorno indicato. In casa: Solofra 3 volte,
+-- Sarnese 2, Cavese 1, Nocerina 1. Nel Girone H, Atletico Montecorvo non ha
+-- partite in casa future: serve a provare "nessuna partita".
+insert into public.partita (numero_giornata, data_ora, squadra_casa_id, squadra_ospite_id, stato)
+select m.numero, date_trunc('day', now()) + m.giorni * interval '1 day' + interval '14 hours 30 minutes',
+  casa.id, ospite.id, 'programmata'
+from (values
+  (14, 9,  'Solofra', 'Cavese'),
+  (14, 9,  'Sarnese', 'Nocerina'),
+  (15, 16, 'Cavese',  'Solofra'),
+  (16, 23, 'Solofra', 'Nocerina'),
+  (16, 23, 'Nocerina', 'Sarnese'),
+  (17, 30, 'Sarnese', 'Cavese'),
+  (18, 37, 'Solofra', 'Sarnese')
+) as m (numero, giorni, casa, ospite)
+join public.squadra casa on casa.nome = m.casa
+join public.squadra ospite on ospite.nome = m.ospite;
+
 insert into public.calciatore (nome, cognome, ruolo, squadra_id)
 select c.nome, c.cognome, c.ruolo, s.id
 from (values
