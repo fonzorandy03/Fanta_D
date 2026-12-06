@@ -14,6 +14,7 @@ const leggi = jest.mocked(leggiClassifica);
 
 const riga = (posizione: number, partecipante: string, puntiTotali: number, sonoIo = false) => ({
   posizione,
+  utenteId: `id-${partecipante}`,
   partecipante,
   nomeSquadra: null,
   puntiTotali,
