@@ -180,8 +180,8 @@ select is(
 
 select is(
   (select c -> 'classifica' -> 2 from prima),
-  '{"posizione": 3, "partecipante": "mario_cons", "nome_squadra": "Lupi", "punti_totali": 154.5, "sono_io": false}'::jsonb,
-  'ogni riga dice posizione, partecipante, squadra, punti e se sono io');
+  '{"posizione": 3, "utente_id": "a6111111-1111-1111-1111-111111111111", "partecipante": "mario_cons", "nome_squadra": "Lupi", "punti_totali": 154.5, "sono_io": false}'::jsonb,
+  'ogni riga dice posizione, id utente, partecipante, squadra, punti e se sono io');
 
 -- ---------------------------------------------------------------
 -- TC_4.3_3: il Presidente vede la stessa classifica
