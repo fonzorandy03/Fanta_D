@@ -1,11 +1,13 @@
 // Parti comuni alle schermate delle schede.
 import { Pressable, Text, View } from 'react-native';
 
+import { Icona } from '@/components/ui';
+import { Colors } from '@/constants/theme';
 import type { Calciatore, Rosa, Ruolo } from '@/schede/dao/schedaDao';
 
 import { formattaBonusGol, siglaSquadra } from './formattazionePartita';
-import { stiliSchede } from './schede.stili';
-import { stili } from './selezionePartite.stili';
+import { stili, stiliSchede } from './schede.stili';
+import { stili as stiliComuni } from './selezionePartite.stili';
 
 const RUOLI: { ruolo: Ruolo; titolo: string }[] = [
   { ruolo: 'portiere', titolo: 'Portieri' },
@@ -16,19 +18,21 @@ const RUOLI: { ruolo: Ruolo; titolo: string }[] = [
 
 type PropIntestazione = { titolo: string; sottotitolo?: string; onIndietro: () => void };
 
+// Intestazione usata da calcolo e classifica, che hanno ancora l'aspetto
+// precedente; le schermate delle schede usano quella di components/ui.
 export function Intestazione({ titolo, sottotitolo, onIndietro }: PropIntestazione) {
   return (
-    <View style={stili.intestazione}>
+    <View style={stiliComuni.intestazione}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Indietro"
         onPress={onIndietro}
-        style={stili.indietro}>
-        <Text style={stili.freccia}>‹</Text>
+        style={stiliComuni.indietro}>
+        <Text style={stiliComuni.freccia}>‹</Text>
       </Pressable>
-      <View style={stili.titoli}>
-        <Text accessibilityRole="header" style={stili.titolo}>{titolo}</Text>
-        {sottotitolo && <Text style={stili.sottotitolo}>{sottotitolo}</Text>}
+      <View style={stiliComuni.titoli}>
+        <Text accessibilityRole="header" style={stiliComuni.titolo}>{titolo}</Text>
+        {sottotitolo && <Text style={stiliComuni.sottotitolo}>{sottotitolo}</Text>}
       </View>
     </View>
   );
@@ -37,8 +41,8 @@ export function Intestazione({ titolo, sottotitolo, onIndietro }: PropIntestazio
 export function Stemma({ nome, ospite }: { nome: string; ospite?: boolean }) {
   return (
     <View
-      style={[stili.stemma, stiliSchede.stemma, ospite ? stiliSchede.stemmaOspite : stili.stemmaCasa]}>
-      <Text style={stili.sigla}>{siglaSquadra(nome)}</Text>
+      style={[stili.stemma, ospite ? stiliSchede.stemmaOspite : stili.stemmaCasa]}>
+      <Text style={[stili.sigla, ospite && stiliSchede.siglaOspite]}>{siglaSquadra(nome)}</Text>
     </View>
   );
 }
@@ -94,20 +98,30 @@ type PropRiga = {
 function RigaCalciatore({ calciatore, squadra, bonusGol, scelto, onPress }: PropRiga) {
   const nome = `${calciatore.nome} ${calciatore.cognome}`;
 
+  const spento = !onPress;
+
   return (
     <Pressable
       accessibilityRole="checkbox"
       accessibilityLabel={`${nome}, ${squadra}`}
       aria-checked={scelto}
-      aria-disabled={!onPress}
-      disabled={!onPress}
+      aria-disabled={spento}
+      disabled={spento}
       onPress={onPress}
-      style={stiliSchede.calciatore}>
-      <View style={[stili.casella, scelto && stili.casellaScelta]}>
-        {scelto && <Text style={stili.spunta}>✓</Text>}
+      style={[stiliSchede.calciatore, spento && stiliSchede.calciatoreSpento]}>
+      <View
+        style={[
+          scelto || !spento ? stili.casella : stili.casellaSpenta,
+          scelto && stili.casellaScelta,
+        ]}>
+        {scelto && <Icona nome="spunta" colore={Colors.light.textOnAction} dimensione={14} />}
       </View>
-      <Text style={stiliSchede.nomeCalciatore}>{nome}</Text>
-      {onPress && <Text style={stiliSchede.bonus}>{formattaBonusGol(bonusGol)}</Text>}
+      <Text style={[stiliSchede.nomeCalciatore, spento && stiliSchede.nomeCalciatoreSpento]}>{nome}</Text>
+      {onPress ? (
+        <Text style={stiliSchede.bonus}>{formattaBonusGol(bonusGol)}</Text>
+      ) : (
+        <Icona nome="lucchetto" colore={Colors.light.bordoCasella} dimensione={14} />
+      )}
     </Pressable>
   );
 }
