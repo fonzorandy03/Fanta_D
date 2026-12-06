@@ -1,6 +1,7 @@
 // Classifica di lega (FD-RF-07, mockup FD-MU-19): la graduatoria dei
 // partecipanti in base ai punteggi pubblicati. Il Presidente vede anche il
-// comando di modifica manuale dei punti (UC-FD-08).
+// comando di modifica manuale dei punti (UC-FD-08): la matita apre il form,
+// e dopo il salvataggio la classifica mostra i nuovi punti e una conferma.
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
@@ -10,22 +11,23 @@ import {
   ConsultazioneClassificaControl,
   type EsitoClassifica,
 } from '@/punteggi/control/ConsultazioneClassificaControl';
-import type { RigaConsultata } from '@/punteggi/dao/classificaDao';
+import type { ClassificaDiLega, RigaConsultata } from '@/punteggi/dao/classificaDao';
 import { formattaPunti } from '@/punteggi/validazione/calcoloGiornata';
 import {
   MESSAGGI_CLASSIFICA,
   nomeInClassifica,
   sottotitoloClassifica,
 } from '@/punteggi/validazione/classifica';
-import { Intestazione } from '@/components/ui';
+import { Intestazione, RiquadroInfo } from '@/components/ui';
 import { stili } from '@/schede/boundary/schede.stili';
 
+import { FoglioModificaPunti } from './FoglioModificaPunti';
 import { stiliClassifica } from './classificaDiLega.stili';
 
 type Prop = {
   idLega: string;
-  // La modifica manuale dei punti è della card di UC-FD-08: finché nessuno
-  // passa questa funzione, la matita del Presidente si vede ma è disattivata.
+  // Di norma la matita del Presidente apre il form di modifica dei punti;
+  // chi vuole può passare una funzione propria al suo posto.
   onModificaPunti?: (riga: RigaConsultata) => void;
 };
 
@@ -35,6 +37,8 @@ export default function ClassificaDiLegaBoundary({ idLega, onModificaPunti }: Pr
   const [aggiornando, impostaAggiornando] = useState(false);
   const [erroreAggiornamento, impostaErroreAggiornamento] = useState<string>();
   const [tentativo, impostaTentativo] = useState(0);
+  const [daModificare, impostaDaModificare] = useState<RigaConsultata>();
+  const [conferma, impostaConferma] = useState<string>();
 
   useEffect(() => {
     let attivo = true;
@@ -55,6 +59,7 @@ export default function ClassificaDiLegaBoundary({ idLega, onModificaPunti }: Pr
   async function aggiorna() {
     impostaAggiornando(true);
     impostaErroreAggiornamento(undefined);
+    impostaConferma(undefined);
     try {
       const nuovoEsito = await ConsultazioneClassificaControl.consultaClassifica(idLega);
       if (nuovoEsito.stato === 'non_disponibile') impostaErroreAggiornamento(nuovoEsito.messaggio);
@@ -65,6 +70,18 @@ export default function ClassificaDiLegaBoundary({ idLega, onModificaPunti }: Pr
   }
 
   const pronta = esito?.stato === 'pronta' ? esito : undefined;
+
+  // passi 5-6: i punti sono salvati, si mostra la classifica già riordinata
+  function modificaSalvata(classifica: ClassificaDiLega, messaggio: string) {
+    impostaEsito({ stato: 'pronta', ...classifica });
+    impostaConferma(messaggio);
+    impostaDaModificare(undefined);
+  }
+
+  function apriModifica(riga: RigaConsultata) {
+    impostaConferma(undefined);
+    impostaDaModificare(riga);
+  }
 
   return (
     <SafeAreaView style={stili.schermata} edges={['top', 'left', 'right', 'bottom']}>
@@ -101,6 +118,12 @@ export default function ClassificaDiLegaBoundary({ idLega, onModificaPunti }: Pr
             </Text>
           )}
 
+          {conferma && (
+            <View accessibilityLiveRegion="polite" testID="classifica-conferma">
+              <RiquadroInfo>{conferma}</RiquadroInfo>
+            </View>
+          )}
+
           <Text accessibilityRole="header" style={stiliClassifica.etichetta}>
             Classifica di lega
           </Text>
@@ -119,7 +142,7 @@ export default function ClassificaDiLegaBoundary({ idLega, onModificaPunti }: Pr
                 key={riga.partecipante}
                 riga={riga}
                 presidente={pronta.presidente}
-                onModificaPunti={onModificaPunti}
+                onModificaPunti={onModificaPunti ?? apriModifica}
               />
             ))}
           </View>
@@ -131,6 +154,16 @@ export default function ClassificaDiLegaBoundary({ idLega, onModificaPunti }: Pr
             </View>
           )}
         </ScrollView>
+      )}
+
+      {daModificare && (
+        <FoglioModificaPunti
+          key={daModificare.utenteId}
+          idLega={idLega}
+          riga={daModificare}
+          onSalvata={modificaSalvata}
+          onAnnulla={() => impostaDaModificare(undefined)}
+        />
       )}
     </SafeAreaView>
   );
