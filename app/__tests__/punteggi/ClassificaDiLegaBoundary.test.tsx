@@ -6,7 +6,11 @@ import { leggiClassifica, type ClassificaDiLega } from '@/punteggi/dao/classific
 import { MESSAGGI_CLASSIFICA } from '@/punteggi/validazione/classifica';
 
 jest.mock('@/punteggi/dao/classificaDao', () => ({ leggiClassifica: jest.fn() }));
-jest.mock('react-native-safe-area-context', () => jest.requireActual('react-native-safe-area-context/jest/mock').default);
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context/jest/mock').default,
+  // fisso: resetAllMocks toglierebbe l'implementazione al mock di libreria
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ canGoBack: () => false, back: jest.fn(), replace: jest.fn() }),
 }));
