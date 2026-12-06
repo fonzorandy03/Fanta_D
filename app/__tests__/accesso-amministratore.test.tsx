@@ -11,6 +11,8 @@ let mockSegmento = 'login';
 jest.mock('@/global.css', () => ({}));
 jest.mock('@/hooks/use-sessione', () => ({ useSessione: jest.fn() }));
 jest.mock('expo-router', () => ({
+  Link: ({ children }: { children: import('react').ReactNode }) => children,
+  usePathname: () => '/utenti',
   Redirect: ({ href }: { href: string }) => {
     const { Text } = jest.requireActual('react-native');
     return <Text>{href}</Text>;
