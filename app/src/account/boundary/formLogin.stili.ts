@@ -44,5 +44,6 @@ export const stili = StyleSheet.create({
   },
   pulsantePremuto: { backgroundColor: '#184C7A' },
   testoPulsante: { color: '#FFFFFF', fontSize: 16, lineHeight: 20, fontWeight: '700' },
-  piede: { marginTop: 'auto', paddingTop: 32, paddingBottom: 12 },
+  piede: { marginTop: 'auto', paddingTop: 24, paddingBottom: 12, alignItems: 'center' },
+  iscrizione: { minHeight: 44, paddingVertical: 12, paddingHorizontal: 16 },
 });

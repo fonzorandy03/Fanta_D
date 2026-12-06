@@ -2,13 +2,13 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 
 import { AutenticazioneControl } from '@/account/control/AutenticazioneControl';
 import { terminaSessione } from '@/account/dao/uscitaDao';
-import { leggiTipoAccount } from '@/account/dao/accessoDao';
+import { leggiProfiloAccesso } from '@/account/dao/accessoDao';
 import TabsLayout from '@/app/(tabs)/_layout';
 import { SessioneProvider } from '@/hooks/use-sessione';
 import { supabase } from '@/lib/supabase';
 
 jest.mock('@/global.css', () => ({}));
-jest.mock('@/account/dao/accessoDao', () => ({ leggiTipoAccount: jest.fn() }));
+jest.mock('@/account/dao/accessoDao', () => ({ leggiProfiloAccesso: jest.fn() }));
 jest.mock('@/account/dao/uscitaDao', () => ({ terminaSessione: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: { auth: { onAuthStateChange: jest.fn() } } }));
 jest.mock('expo-router', () => ({
@@ -45,7 +45,7 @@ const account = { user: { id: 'utente-prova' } } as NonNullable<Parameters<Osser
 
 beforeEach(() => {
   jest.resetAllMocks();
-  jest.mocked(leggiTipoAccount).mockResolvedValue('standard');
+  jest.mocked(leggiProfiloAccesso).mockResolvedValue({ tipo: 'standard', squadraCuoreId: 7 });
   jest.mocked(supabase.auth.onAuthStateChange).mockImplementation((callback) => {
     aggiorna = callback;
     return { data: { subscription: { id: 'test', callback, unsubscribe: jest.fn() } } };
