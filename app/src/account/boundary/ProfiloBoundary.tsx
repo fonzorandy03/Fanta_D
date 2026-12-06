@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Text } from 'react-native';
 
+import SquadraCuoreProfilo from '@/account/boundary/SquadraCuoreProfilo';
 import { AutenticazioneControl } from '@/account/control/AutenticazioneControl';
 import { GestioneProfiloControl } from '@/account/control/GestioneProfiloControl';
 import type { Profilo } from '@/account/dao/profiloDao';
@@ -122,6 +123,7 @@ export default function ProfiloBoundary() {
       {profilo?.emailInAttesa && (
         <RiquadroInfo>Email in attesa di conferma: {profilo.emailInAttesa}</RiquadroInfo>
       )}
+      {profilo && !caricamento && <SquadraCuoreProfilo />}
       {errore && <MessaggioErrore testo={errore} />}
       {avviso && <RiquadroInfo>{avviso}</RiquadroInfo>}
 

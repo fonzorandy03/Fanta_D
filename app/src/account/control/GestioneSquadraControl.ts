@@ -14,7 +14,16 @@ export type EsitoSceltaSquadra =
 
 export type EsitoSalvataggioSquadra = { ok: true } | { ok: false; errore: string };
 
+export type EsitoSquadraCuore = { ok: true; squadra?: Squadra } | { ok: false; errore: string };
+
 export const GestioneSquadraControl = {
+  // US_FD_13, 1.b1: la squadra salvata, mostrata nel Profilo (mockup FD-MU-4)
+  async caricaSquadraCuore(): Promise<EsitoSquadraCuore> {
+    const esito = await this.caricaSceltaSquadra();
+    if (!esito.ok) return esito;
+    return { ok: true, squadra: esito.squadre.find((squadra) => squadra.id === esito.squadraCuoreId) };
+  },
+
   // passo 2 e 1.b2: l'elenco delle squadre e quella già salvata, se c'è
   async caricaSceltaSquadra(): Promise<EsitoSceltaSquadra> {
     try {
