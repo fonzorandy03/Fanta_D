@@ -1,4 +1,5 @@
 export { Avatar, inizialeDi } from './Avatar';
+export { CampoTesto } from './CampoTesto';
 export { EtichettaSezione } from './EtichettaSezione';
 export { FoglioConferma, type FoglioConfermaProps } from './FoglioConferma';
 export { Icona, type NomeIcona } from './Icona';
