@@ -17,6 +17,25 @@ export const Colors = {
     primary: '#1F5F99',
     danger: '#B3261E',
     textOnAction: '#FFFFFF',
+    // Mockup del RAD (FD-MU-1…20): pagina grigia, schede bianche con bordo sottile
+    sfondo: '#F4F6F9',
+    superficie: '#FFFFFF',
+    bordo: '#DCE1E8',
+    testoForte: '#2E323B',
+    testoDebole: '#5B6472',
+    link: '#1F5F99',
+    primarioChiaro: '#E4EDF7',
+    accento: '#F58220',
+    accentoChiaro: '#FDEEDF',
+    accentoTesto: '#8A4B00',
+    pericoloChiaro: '#FBE3E1',
+    successo: '#2E7D32',
+    successoChiaro: '#E3F3E5',
+    neutroChiaro: '#E9ECF1',
+    avatar: '#7B8494',
+    intestazioneDa: '#1F5F99',
+    intestazioneA: '#0B2F57',
+    testoSuIntestazione: '#FFFFFF',
   },
   dark: {
     text: '#ffffff',
@@ -27,6 +46,24 @@ export const Colors = {
     primary: '#1F5F99',
     danger: '#B3261E',
     textOnAction: '#FFFFFF',
+    sfondo: '#0E1116',
+    superficie: '#1A1D23',
+    bordo: '#2E333C',
+    testoForte: '#F1F3F6',
+    testoDebole: '#AEB4BE',
+    link: '#7DB3E8',
+    primarioChiaro: '#1B2D44',
+    accento: '#F58220',
+    accentoChiaro: '#3A2A1A',
+    accentoTesto: '#FFC58A',
+    pericoloChiaro: '#3F1F1D',
+    successo: '#7BC47F',
+    successoChiaro: '#1D3321',
+    neutroChiaro: '#2A2F38',
+    avatar: '#6B7484',
+    intestazioneDa: '#1F5F99',
+    intestazioneA: '#0B2F57',
+    testoSuIntestazione: '#FFFFFF',
   },
 } as const;
 
@@ -65,6 +102,30 @@ export const Spacing = {
   four: 24,
   five: 32,
   six: 64,
+} as const;
+
+/** Raggi degli angoli, dai mockup. */
+export const Raggi = {
+  piccolo: 8,
+  medio: 12,
+  grande: 14,
+  intestazione: 24,
+  pillola: 999,
+} as const;
+
+/** Tipografia dei mockup; il carattere resta quello di sistema. */
+export const Tipografia = {
+  titoloSchermata: { fontSize: 22, lineHeight: 28, fontWeight: '800' },
+  sottotitolo: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  titoloSezione: { fontSize: 18, lineHeight: 24, fontWeight: '700' },
+  etichettaSezione: { fontSize: 12, lineHeight: 16, fontWeight: '700', letterSpacing: 0.6 },
+  corpo: { fontSize: 16, lineHeight: 22, fontWeight: '500' },
+  corpoForte: { fontSize: 16, lineHeight: 22, fontWeight: '700' },
+  piccolo: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
+  piccoloForte: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
+  pulsante: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
+  pillola: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
+  errore: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
 } as const;
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
