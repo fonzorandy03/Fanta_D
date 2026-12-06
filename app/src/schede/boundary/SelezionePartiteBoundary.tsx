@@ -3,6 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icona, Intestazione, MessaggioErrore, Pillola, RiquadroInfo } from '@/components/ui';
+import { Colors } from '@/constants/theme';
+
 import {
   ConfigurazioneGiornataControl,
   type EsitoCaricamento,
@@ -11,7 +14,7 @@ import type { Partita } from '@/schede/dao/giornataDao';
 import { MESSAGGI } from '@/schede/validazione/selezionePartite';
 
 import { formattaDataOra, siglaSquadra } from './formattazionePartita';
-import { stili } from './selezionePartite.stili';
+import { stili } from './schede.stili';
 
 type Messaggio = { tipo: 'errore' | 'conferma'; testo: string };
 
@@ -76,23 +79,11 @@ export default function SelezionePartiteBoundary({ idLega }: { idLega: string })
 
   return (
     <SafeAreaView style={stili.schermata} edges={['top', 'left', 'right', 'bottom']}>
-      <View style={stili.intestazione}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Indietro"
-          onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
-          style={stili.indietro}>
-          <Text style={stili.freccia}>‹</Text>
-        </Pressable>
-        <View style={stili.titoli}>
-          <Text accessibilityRole="header" style={stili.titolo}>Partite di giornata</Text>
-          {giornata && (
-            <Text style={stili.sottotitolo}>
-              {giornata.girone} · Giornata {giornata.numeroGiornata}
-            </Text>
-          )}
-        </View>
-      </View>
+      <Intestazione
+        titolo="Partite di giornata"
+        sottotitolo={giornata && `${giornata.girone} · Giornata ${giornata.numeroGiornata}`}
+        onIndietro={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      />
 
       {!esito && (
         <ActivityIndicator accessibilityLabel="Caricamento delle partite" style={stili.attesa} />
@@ -118,9 +109,12 @@ export default function SelezionePartiteBoundary({ idLega }: { idLega: string })
             </Text>
             <View style={stili.rigaSezione}>
               <Text style={stili.sezione}>PARTITE DI SERIE D</Text>
-              <Text accessibilityLiveRegion="polite" style={stili.contatore}>
-                {scelte.length} {scelte.length === 1 ? 'selezionata' : 'selezionate'}
-              </Text>
+              <View accessibilityLiveRegion="polite">
+                <Pillola
+                  testo={`${scelte.length} ${scelte.length === 1 ? 'selezionata' : 'selezionate'}`}
+                  tono="arancione"
+                />
+              </View>
             </View>
             <View style={stili.elenco}>
               {giornata.partite.map((partita, indice) => (
@@ -138,12 +132,13 @@ export default function SelezionePartiteBoundary({ idLega }: { idLega: string })
 
           <View style={stili.piede}>
             {messaggio && (
-              <Text
-                accessibilityRole="alert"
-                accessibilityLiveRegion="polite"
-                style={messaggio.tipo === 'errore' ? stili.errore : stili.conferma}>
-                {messaggio.testo}
-              </Text>
+              <View accessibilityLiveRegion="polite">
+                {messaggio.tipo === 'errore' ? (
+                  <MessaggioErrore testo={messaggio.testo} />
+                ) : (
+                  <RiquadroInfo>{messaggio.testo}</RiquadroInfo>
+                )}
+              </View>
             )}
             <Pressable
               accessibilityRole="button"
@@ -188,11 +183,13 @@ function RigaPartita({ partita, prima, scelta, bloccata, onPress }: PropRiga) {
       onPress={onPress}
       style={[stili.riga, !prima && stili.rigaSeparata]}>
       <View style={stili.stemmi}>
-        <View style={[stili.stemma, stili.stemmaCasa]}>
-          <Text style={stili.sigla}>{siglaSquadra(partita.squadraCasa)}</Text>
+        <View style={[stili.stemma, stili.stemmaCasa, stili.stemmaRiga]}>
+          <Text style={[stili.sigla, stili.siglaRiga]}>{siglaSquadra(partita.squadraCasa)}</Text>
         </View>
-        <View style={[stili.stemma, stili.stemmaOspite]}>
-          <Text style={stili.sigla}>{siglaSquadra(partita.squadraOspite)}</Text>
+        <View style={[stili.stemma, stili.stemmaRiga, stili.stemmaRigaOspite]}>
+          <Text style={[stili.sigla, stili.siglaRiga, stili.siglaRigaOspite]}>
+            {siglaSquadra(partita.squadraOspite)}
+          </Text>
         </View>
       </View>
       <View style={stili.titoli}>
@@ -200,7 +197,7 @@ function RigaPartita({ partita, prima, scelta, bloccata, onPress }: PropRiga) {
         <Text style={stili.testoSecondario}>{quando}</Text>
       </View>
       <View style={[stili.casella, scelta && stili.casellaScelta]}>
-        {scelta && <Text style={stili.spunta}>✓</Text>}
+        {scelta && <Icona nome="spunta" colore={Colors.light.textOnAction} dimensione={14} />}
       </View>
     </Pressable>
   );

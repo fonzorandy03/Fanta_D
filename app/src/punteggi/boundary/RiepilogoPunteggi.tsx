@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
 import type { Riepilogo, SchedaCalcolata } from '@/punteggi/dao/calcoloDao';
 import { formattaPunti } from '@/punteggi/validazione/calcoloGiornata';
-import { stili } from '@/schede/boundary/selezionePartite.stili';
+import { stili } from '@/schede/boundary/schede.stili';
 
 import { stiliCalcolo } from './calcoloGiornata.stili';
 

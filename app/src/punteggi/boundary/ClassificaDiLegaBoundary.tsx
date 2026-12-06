@@ -17,8 +17,8 @@ import {
   nomeInClassifica,
   sottotitoloClassifica,
 } from '@/punteggi/validazione/classifica';
-import { Intestazione } from '@/schede/boundary/componentiScheda';
-import { stili } from '@/schede/boundary/selezionePartite.stili';
+import { Intestazione } from '@/components/ui';
+import { stili } from '@/schede/boundary/schede.stili';
 
 import { stiliClassifica } from './classificaDiLega.stili';
 

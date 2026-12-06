@@ -5,7 +5,7 @@ import { Text, View } from 'react-native';
 
 import type { Pubblicazione, RigaPubblicata } from '@/punteggi/dao/calcoloDao';
 import { formattaPunti, formattaVariazione } from '@/punteggi/validazione/calcoloGiornata';
-import { stili } from '@/schede/boundary/selezionePartite.stili';
+import { stili } from '@/schede/boundary/schede.stili';
 
 import { stiliCalcolo } from './calcoloGiornata.stili';
 

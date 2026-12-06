@@ -7,7 +7,6 @@ import type { Calciatore, Rosa, Ruolo } from '@/schede/dao/schedaDao';
 
 import { formattaBonusGol, siglaSquadra } from './formattazionePartita';
 import { stili, stiliSchede } from './schede.stili';
-import { stili as stiliComuni } from './selezionePartite.stili';
 
 const RUOLI: { ruolo: Ruolo; titolo: string }[] = [
   { ruolo: 'portiere', titolo: 'Portieri' },
@@ -15,28 +14,6 @@ const RUOLI: { ruolo: Ruolo; titolo: string }[] = [
   { ruolo: 'centrocampista', titolo: 'Centrocampisti' },
   { ruolo: 'attaccante', titolo: 'Attaccanti' },
 ];
-
-type PropIntestazione = { titolo: string; sottotitolo?: string; onIndietro: () => void };
-
-// Intestazione usata da calcolo e classifica, che hanno ancora l'aspetto
-// precedente; le schermate delle schede usano quella di components/ui.
-export function Intestazione({ titolo, sottotitolo, onIndietro }: PropIntestazione) {
-  return (
-    <View style={stiliComuni.intestazione}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Indietro"
-        onPress={onIndietro}
-        style={stiliComuni.indietro}>
-        <Text style={stiliComuni.freccia}>‹</Text>
-      </Pressable>
-      <View style={stiliComuni.titoli}>
-        <Text accessibilityRole="header" style={stiliComuni.titolo}>{titolo}</Text>
-        {sottotitolo && <Text style={stiliComuni.sottotitolo}>{sottotitolo}</Text>}
-      </View>
-    </View>
-  );
-}
 
 export function Stemma({ nome, ospite }: { nome: string; ospite?: boolean }) {
   return (

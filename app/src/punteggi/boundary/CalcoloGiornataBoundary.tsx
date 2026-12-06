@@ -9,8 +9,8 @@ import {
 } from '@/punteggi/control/CalcoloGiornataControl';
 import type { GiornataDaCalcolare, Pubblicazione, Riepilogo } from '@/punteggi/dao/calcoloDao';
 import { MESSAGGI } from '@/punteggi/validazione/calcoloGiornata';
-import { Intestazione } from '@/schede/boundary/componentiScheda';
-import { stili } from '@/schede/boundary/selezionePartite.stili';
+import { Intestazione } from '@/components/ui';
+import { stili } from '@/schede/boundary/schede.stili';
 
 import { stiliCalcolo } from './calcoloGiornata.stili';
 import { ClassificaAggiornata } from './ClassificaAggiornata';
