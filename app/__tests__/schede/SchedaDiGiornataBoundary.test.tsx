@@ -186,7 +186,7 @@ it('una scheda chiusa si apre in sola lettura', async () => {
   expect(screen.queryByRole('button', { name: 'Salva' })).toBeNull();
 
   await fireEvent.press(screen.getByRole('button', { name: 'Torna alle schede' }));
-  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/lega/[id]/schede', params: { id: 'lega-1' } });
+  expect(mockReplace).toHaveBeenCalledWith({ pathname: '/lega/[idLega]/schede', params: { idLega: 'lega-1' } });
 });
 
 it('se il salvataggio fallisce invita a riprovare e tiene i dati (5.a)', async () => {

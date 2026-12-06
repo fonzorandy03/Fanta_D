@@ -66,7 +66,7 @@ export default function SchedaDiGiornataBoundary({ idScheda }: { idScheda: strin
 
   function torna() {
     if (router.canGoBack()) router.back();
-    else if (scheda) router.replace({ pathname: '/lega/[id]/schede', params: { id: scheda.idLega } });
+    else if (scheda) router.replace({ pathname: '/lega/[idLega]/schede', params: { idLega: scheda.idLega } });
     else router.replace('/');
   }
 
