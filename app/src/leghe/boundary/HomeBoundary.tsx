@@ -32,6 +32,7 @@ export default function HomeBoundary() {
   return (
     <LegheBoundary
       titolo="Il fantacalcio della Serie D"
+      notifiche
       soprattitolo={nomeUtente ? `Ciao, ${nomeUtente}` : 'Ciao'}
       nellIntestazione={<ProssimaPartitaInCasa calendario={calendario} />}>
       {(leghe) => <ContenutoHome leghe={leghe} calendario={calendario} />}
