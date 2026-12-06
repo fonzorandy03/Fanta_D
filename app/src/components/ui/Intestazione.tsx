@@ -1,6 +1,7 @@
 // Intestazione dei mockup: blu scura con sfumatura, angoli inferiori
 // arrotondati, titolo bianco, sottotitolo piccolo e, se serve, il pulsante
 // indietro quadrato a sinistra.
+import type { ReactNode } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -15,9 +16,11 @@ type Proprieta = {
   /** Riga piccola sopra il titolo, per esempio il saluto della Home. */
   soprattitolo?: string;
   onIndietro?: () => void;
+  /** Contenuto sotto i titoli, separato da una linea sottile (la partita della Home). */
+  children?: ReactNode;
 };
 
-export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro }: Proprieta) {
+export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro, children }: Proprieta) {
   const tema = useTheme();
   // la Home (che ha il saluto sopra il titolo) ha gli angoli più tondi
   const raggio = soprattitolo ? Raggi.intestazioneHome : Raggi.intestazione;
@@ -53,6 +56,7 @@ export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro }: 
           )}
         </View>
       </SafeAreaView>
+      {children && <View style={stili.sotto}>{children}</View>}
     </View>
   );
 }
@@ -73,6 +77,7 @@ const stili = StyleSheet.create({
     backgroundColor: 'rgba(255, 255, 255, 0.15)',
   },
   premuto: { opacity: 0.7 },
+  sotto: { marginTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.16)' },
   titoli: { flex: 1 },
   titolo: Tipografia.titoloSchermata,
   sottotitolo: { ...Tipografia.sottotitolo, opacity: 0.85 },
