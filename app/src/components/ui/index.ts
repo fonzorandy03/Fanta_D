@@ -4,6 +4,7 @@ export { EtichettaSezione } from './EtichettaSezione';
 export { FoglioConferma, type FoglioConfermaProps } from './FoglioConferma';
 export { Icona, type NomeIcona } from './Icona';
 export { Intestazione } from './Intestazione';
+export { Logo } from './Logo';
 export { MessaggioErrore } from './MessaggioErrore';
 export { Pillola, type TonoPillola } from './Pillola';
 export { PulsantePrincipale, PulsanteSecondario } from './Pulsante';

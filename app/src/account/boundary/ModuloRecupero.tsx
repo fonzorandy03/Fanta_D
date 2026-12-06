@@ -3,6 +3,8 @@ import { Link } from 'expo-router';
 import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Logo } from '@/components/ui';
+
 import { stili } from './formLogin.stili';
 
 export function ModuloRecupero({ titolo, children }: PropsWithChildren<{ titolo: string }>) {
@@ -10,7 +12,7 @@ export function ModuloRecupero({ titolo, children }: PropsWithChildren<{ titolo:
     <SafeAreaView style={stili.schermata}>
       <ScrollView contentContainerStyle={stili.contenuto} keyboardShouldPersistTaps="handled">
         <View style={stili.intestazione}>
-          <Text style={stili.marchio}>Fanta<Text style={stili.accento}>D</Text></Text>
+          <Logo altezza={64} />
           <Text accessibilityRole="header" style={stili.titolo}>{titolo}</Text>
         </View>
         <View style={stili.modulo}>{children}</View>
