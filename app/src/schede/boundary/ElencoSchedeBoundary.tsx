@@ -3,23 +3,20 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icona, Intestazione, Pillola, RiquadroAvviso, type TonoPillola } from '@/components/ui';
+import { Colors } from '@/constants/theme';
 import { CompilazioneSchedaControl, type EsitoElenco } from '@/schede/control/CompilazioneSchedaControl';
 import type { GiornataDiSchede, SchedaInElenco, StatoScheda } from '@/schede/dao/schedaDao';
+import { formattaPuntiDettaglio } from '@/punteggi/validazione/dettaglioPunteggio';
 import { MESSAGGI } from '@/schede/validazione/scheda';
 
-import { Intestazione } from './componentiScheda';
 import { formattaDataOra, formattaMomentoEsteso } from './formattazionePartita';
-import { stiliSchede } from './schede.stili';
-import { stili } from './selezionePartite.stili';
+import { stili } from './schede.stili';
 
-const ETICHETTE: Record<StatoScheda, { testo: string; sfondo: object; colore: object }> = {
-  da_compilare: {
-    testo: 'Da compilare',
-    sfondo: stiliSchede.daCompilare,
-    colore: stiliSchede.testoDaCompilare,
-  },
-  salvata: { testo: 'Salvata', sfondo: stiliSchede.salvata, colore: stiliSchede.testoSalvata },
-  chiusa: { testo: 'Chiusa', sfondo: stiliSchede.chiusa, colore: stiliSchede.testoChiusa },
+const ETICHETTE: Record<StatoScheda, { testo: string; tono: TonoPillola }> = {
+  da_compilare: { testo: 'Da compilare', tono: 'arancione' },
+  salvata: { testo: 'Salvata', tono: 'blu' },
+  chiusa: { testo: 'Chiusa', tono: 'grigio' },
 };
 
 export default function ElencoSchedeBoundary({ idLega }: { idLega: string }) {
@@ -47,6 +44,10 @@ export default function ElencoSchedeBoundary({ idLega }: { idLega: string }) {
 
   function apri(idScheda: string) {
     router.push({ pathname: '/scheda/[id]', params: { id: idScheda } });
+  }
+
+  function apriPunteggio(idScheda: string) {
+    router.push({ pathname: '/scheda/[id]/punteggio', params: { id: idScheda } });
   }
 
   const pronto = esito?.stato === 'pronto' ? esito : undefined;
@@ -85,13 +86,14 @@ export default function ElencoSchedeBoundary({ idLega }: { idLega: string }) {
 
       {corrente && (
         <ScrollView style={stili.schermata} contentContainerStyle={stili.contenuto}>
-          <View style={stiliSchede.avviso}>
-            <Text style={stiliSchede.testoAvviso}>
-              {corrente.schede.every((s) => s.stato === 'chiusa')
+          <RiquadroAvviso
+            tono="avviso"
+            testo={
+              corrente.schede.every((s) => s.stato === 'chiusa')
                 ? 'La giornata è iniziata: le schede non sono più modificabili.'
-                : `Per ogni partita pronostica il risultato esatto e schiera 5 calciatori. Tutte le schede si chiudono all’inizio della giornata: ${formattaMomentoEsteso(corrente.inizio)}.`}
-            </Text>
-          </View>
+                : `Per ogni partita pronostica il risultato esatto e schiera 5 calciatori. Tutte le schede si chiudono all’inizio della giornata: ${formattaMomentoEsteso(corrente.inizio)}.`
+            }
+          />
 
           <Text style={stili.sezione}>PARTITE DELLA GIORNATA</Text>
           <Partite giornata={corrente} onApri={apri} />
@@ -113,9 +115,16 @@ export default function ElencoSchedeBoundary({ idLega }: { idLega: string }) {
                       {giornata.schede.length} {giornata.schede.length === 1 ? 'scheda' : 'schede'}
                     </Text>
                   </View>
-                  <Text style={stiliSchede.freccia}>{aperta ? '⌄' : '›'}</Text>
+                  <View style={aperta ? { transform: [{ rotate: '90deg' }] } : undefined}>
+                    <Icona nome="avanti" colore={Colors.light.testoDebole} dimensione={20} />
+                  </View>
                 </Pressable>
-                {aperta && <Partite giornata={giornata} onApri={apri} />}
+                {aperta && (
+                  <Partite
+                    giornata={giornata}
+                    onApri={giornata.pubblicata ? apriPunteggio : apri}
+                  />
+                )}
               </View>
             );
           })}
@@ -138,6 +147,7 @@ function Partite({
         <RigaScheda
           key={scheda.id}
           scheda={scheda}
+          pubblicata={giornata.pubblicata}
           prima={indice === 0}
           onPress={() => onApri(scheda.id)}
         />
@@ -148,10 +158,12 @@ function Partite({
 
 function RigaScheda({
   scheda,
+  pubblicata,
   prima,
   onPress,
 }: {
   scheda: SchedaInElenco;
+  pubblicata: boolean;
   prima: boolean;
   onPress: () => void;
 }) {
@@ -161,19 +173,39 @@ function RigaScheda({
     scheda.golCasa === null ? undefined : `pronostico ${scheda.golCasa}–${scheda.golOspite}`;
   const dettagli = [formattaDataOra(scheda.dataOra), pronostico].filter(Boolean).join(' · ');
 
+  if (pubblicata) {
+    // giornata pubblicata: la riga mostra i punti e porta al dettaglio
+    const punti = formattaPuntiDettaglio(scheda.punteggio ?? 0);
+    return (
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${squadre}, ${punti} punti`}
+        onPress={onPress}
+        style={[stili.riga, !prima && stili.rigaSeparata]}>
+        <View style={stili.titoli}>
+          <Text style={stili.squadre}>{squadre}</Text>
+          <Text style={stili.testoSecondario}>{dettagli}</Text>
+        </View>
+        <Text style={stili.squadre}>{punti} punti</Text>
+        <Icona nome="avanti" colore={Colors.light.testoDebole} dimensione={20} />
+      </Pressable>
+    );
+  }
+
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${squadre}, ${dettagli}, ${etichetta.testo}`}
       onPress={onPress}
       style={[stili.riga, !prima && stili.rigaSeparata]}>
+      <View style={stili.icona}>
+        <Icona nome="schede" colore={Colors.light.testoForte} dimensione={20} />
+      </View>
       <View style={stili.titoli}>
         <Text style={stili.squadre}>{squadre}</Text>
         <Text style={stili.testoSecondario}>{dettagli}</Text>
       </View>
-      <View style={[stiliSchede.etichetta, etichetta.sfondo]}>
-        <Text style={[stiliSchede.testoEtichetta, etichetta.colore]}>{etichetta.testo}</Text>
-      </View>
+      <Pillola testo={etichetta.testo} tono={etichetta.tono} />
     </Pressable>
   );
 }
