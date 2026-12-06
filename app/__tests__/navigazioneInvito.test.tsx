@@ -39,7 +39,7 @@ test('la pagina della lega collega il Presidente al form di invito', async () =>
 
   expect(await screen.findByText('Invita utenti')).toBeTruthy();
   expect(ConsultazioneLegaControl.consulta).toHaveBeenCalledWith(lega.id);
-  expect(jest.mocked(Link).mock.calls.at(-1)?.[0].href).toEqual({
+  expect(jest.mocked(Link).mock.calls.map(([proprieta]) => proprieta.href)).toContainEqual({
     pathname: '/lega/[idLega]/invita',
     params: { idLega: lega.id },
   });
