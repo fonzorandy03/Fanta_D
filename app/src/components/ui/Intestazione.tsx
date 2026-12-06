@@ -12,10 +12,12 @@ import { Icona } from './Icona';
 type Proprieta = {
   titolo: string;
   sottotitolo?: string;
+  /** Riga piccola sopra il titolo, per esempio il saluto della Home. */
+  soprattitolo?: string;
   onIndietro?: () => void;
 };
 
-export function Intestazione({ titolo, sottotitolo, onIndietro }: Proprieta) {
+export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro }: Proprieta) {
   const tema = useTheme();
   const sfumatura = `linear-gradient(135deg, ${tema.intestazioneDa}, ${tema.intestazioneA})`;
   // la sfumatura è nello stile di React Native, senza librerie: dove non è
@@ -38,6 +40,9 @@ export function Intestazione({ titolo, sottotitolo, onIndietro }: Proprieta) {
           </Pressable>
         )}
         <View style={stili.titoli}>
+          {soprattitolo && (
+            <Text style={[stili.sottotitolo, { color: tema.testoSuIntestazione }]}>{soprattitolo}</Text>
+          )}
           <Text accessibilityRole="header" style={[stili.titolo, { color: tema.testoSuIntestazione }]}>
             {titolo}
           </Text>

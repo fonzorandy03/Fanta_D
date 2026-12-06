@@ -9,3 +9,5 @@ export { PulsantePrincipale, PulsanteSecondario } from './Pulsante';
 export { RiquadroInfo } from './RiquadroInfo';
 export { Scheda } from './Scheda';
 export { Schermata } from './Schermata';
+export { Tessera } from './Tessera';
+export { TitoloSezione } from './TitoloSezione';

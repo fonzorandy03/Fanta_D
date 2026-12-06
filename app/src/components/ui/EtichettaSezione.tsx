@@ -1,4 +1,4 @@
-// Etichetta di sezione in maiuscoletto grigio ("PARTECIPANTI (1)"), con un
+// Etichetta di sezione in maiuscolo grigio (solo a video: il testo resta quello dato) ("PARTECIPANTI (1)"), con un
 // elemento facoltativo a destra (per esempio una pillola).
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -14,7 +14,7 @@ export function EtichettaSezione({ testo, destra }: Proprieta) {
   return (
     <View style={stili.riga}>
       <Text accessibilityRole="header" style={[stili.testo, { color: tema.testoDebole }]}>
-        {testo.toUpperCase()}
+        {testo}
       </Text>
       {destra}
     </View>
@@ -23,5 +23,5 @@ export function EtichettaSezione({ testo, destra }: Proprieta) {
 
 const stili = StyleSheet.create({
   riga: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  testo: Tipografia.etichettaSezione,
+  testo: { ...Tipografia.etichettaSezione, textTransform: 'uppercase' },
 });

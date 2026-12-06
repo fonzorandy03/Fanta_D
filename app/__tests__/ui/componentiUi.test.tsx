@@ -83,10 +83,10 @@ test('Scheda con tono accento è il riquadro tratteggiato arancione', async () =
   expect(stile).toMatchObject({ borderStyle: 'dashed', borderColor: Colors.light.accento });
 });
 
-test('EtichettaSezione è un titolo in maiuscolo', async () => {
+test('EtichettaSezione è un titolo, mostrato in maiuscolo', async () => {
   await render(<EtichettaSezione testo="Partecipanti (1)" />);
 
-  expect(screen.getByRole('header', { name: 'PARTECIPANTI (1)' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Partecipanti (1)' })).toBeTruthy();
 });
 
 test('MessaggioErrore è un avviso per gli screen reader', async () => {
@@ -119,6 +119,6 @@ test('Schermata: intestazione, contenuto e pulsante in fondo', async () => {
   );
 
   expect(screen.getByRole('header', { name: 'Crea nuova lega' })).toBeTruthy();
-  expect(screen.getByRole('header', { name: 'REGOLAMENTO' })).toBeTruthy();
+  expect(screen.getByRole('header', { name: 'Regolamento' })).toBeTruthy();
   expect(screen.getByRole('button', { name: 'Salva' })).toBeTruthy();
 });

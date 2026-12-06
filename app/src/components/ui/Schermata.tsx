@@ -12,6 +12,7 @@ import { Intestazione } from './Intestazione';
 type Proprieta = PropsWithChildren<{
   titolo: string;
   sottotitolo?: string;
+  soprattitolo?: string;
   onIndietro?: () => void;
   /** Pulsante principale, largo, fisso in fondo alla schermata. */
   piede?: ReactNode;
@@ -23,6 +24,7 @@ type Proprieta = PropsWithChildren<{
 export function Schermata({
   titolo,
   sottotitolo,
+  soprattitolo,
   onIndietro,
   piede,
   refreshControl,
@@ -35,7 +37,12 @@ export function Schermata({
     <KeyboardAvoidingView
       style={[stili.schermata, { backgroundColor: tema.sfondo }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Intestazione titolo={titolo} sottotitolo={sottotitolo} onIndietro={onIndietro} />
+      <Intestazione
+        titolo={titolo}
+        sottotitolo={sottotitolo}
+        soprattitolo={soprattitolo}
+        onIndietro={onIndietro}
+      />
       <ScrollView
         testID={testID}
         refreshControl={refreshControl}
