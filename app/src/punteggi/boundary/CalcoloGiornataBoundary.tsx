@@ -9,7 +9,7 @@ import {
 } from '@/punteggi/control/CalcoloGiornataControl';
 import type { GiornataDaCalcolare, Pubblicazione, Riepilogo } from '@/punteggi/dao/calcoloDao';
 import { MESSAGGI } from '@/punteggi/validazione/calcoloGiornata';
-import { Intestazione } from '@/components/ui';
+import { Intestazione, PulsantePrincipale, RiquadroInfo } from '@/components/ui';
 import { stili } from '@/schede/boundary/schede.stili';
 
 import { stiliCalcolo } from './calcoloGiornata.stili';
@@ -169,11 +169,11 @@ export default function CalcoloGiornataBoundary({ idLega }: { idLega: string }) 
                   ))}
                 </View>
                 {giornataScelta?.calcolata && !riepilogo && (
-                  <Text style={stili.testo}>
+                  <RiquadroInfo tono="avviso">
                     Questa giornata è già stata calcolata e non è ancora pubblicata: calcolandola
                     di nuovo i punteggi vengono aggiornati. Per pubblicarla calcolala e controlla
                     il riepilogo.
-                  </Text>
+                  </RiquadroInfo>
                 )}
                 {riepilogo && (
                   <RiepilogoPunteggi
@@ -196,20 +196,13 @@ export default function CalcoloGiornataBoundary({ idLega }: { idLega: string }) 
                   {errore}
                 </Text>
               )}
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Calcola giornata"
-                aria-busy={invio}
-                aria-disabled={occupato}
-                disabled={occupato}
+              <PulsantePrincipale
+                etichetta="Calcola giornata"
+                icona="calcolatrice"
+                caricamento={invio}
+                disabilitato={occupato}
                 onPress={calcola}
-                style={({ pressed }) => [stili.pulsante, pressed && stili.pulsantePremuto]}>
-                {invio ? (
-                  <ActivityIndicator color={stili.testoPulsante.color} />
-                ) : (
-                  <Text style={stili.testoPulsante}>Calcola giornata</Text>
-                )}
-              </Pressable>
+              />
             </View>
           )}
         </>
@@ -241,7 +234,7 @@ function RigaGiornata({ giornata, prima, scelta, bloccata, onPress }: PropRiga) 
       aria-disabled={bloccata}
       disabled={bloccata}
       onPress={onPress}
-      style={[stili.riga, !prima && stili.rigaSeparata]}>
+      style={[stili.riga, !prima && stili.rigaSeparata, scelta && stiliCalcolo.rigaScelta]}>
       <View style={[stiliCalcolo.pallino, scelta && stiliCalcolo.pallinoScelto]}>
         {scelta && <View style={stiliCalcolo.centro} />}
       </View>
