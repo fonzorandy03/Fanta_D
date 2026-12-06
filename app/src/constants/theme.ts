@@ -17,6 +17,29 @@ export const Colors = {
     primary: '#1F5F99',
     danger: '#B3261E',
     textOnAction: '#FFFFFF',
+    // Mockup (FD-MU-1…20): pagina grigia, schede bianche con bordo sottile
+    sfondo: '#F4F6F9',
+    superficie: '#FFFFFF',
+    bordo: '#DCE1E8',
+    testoForte: '#2E323B',
+    testoDebole: '#5A6270',
+    link: '#1F5F99',
+    primarioPremuto: '#174A78',
+    primarioChiaro: '#E4EDF6',
+    accento: '#F78A1E',
+    accentoChiaro: '#FEF0E2',
+    accentoTesto: '#8A4300',
+    avvisoTesto: '#7A3C00',
+    accentoSuAccento: '#2E323B',
+    pericoloChiaro: '#FBE9E7',
+    pericoloSfondoBlocco: '#FFFBFA',
+    grigioRiquadro: '#ECEFF3',
+    bordoCasella: '#9AA3B0',
+    bordoCasellaSpenta: '#C3CBD6',
+    intestazioneDa: '#1F5F99',
+    intestazioneA: '#0F2F52',
+    testoSuIntestazione: '#FFFFFF',
+    sottotitoloIntestazione: '#C9D8EA',
   },
   dark: {
     text: '#ffffff',
@@ -27,6 +50,28 @@ export const Colors = {
     primary: '#1F5F99',
     danger: '#B3261E',
     textOnAction: '#FFFFFF',
+    sfondo: '#0E1116',
+    superficie: '#1A1D23',
+    bordo: '#2E333C',
+    testoForte: '#F1F3F6',
+    testoDebole: '#AEB4BE',
+    link: '#7DB3E8',
+    primarioPremuto: '#9CC4EE',
+    primarioChiaro: '#1B2D44',
+    accento: '#F78A1E',
+    accentoChiaro: '#3A2A1A',
+    accentoTesto: '#FFC58A',
+    avvisoTesto: '#FFC58A',
+    accentoSuAccento: '#2E323B',
+    pericoloChiaro: '#3F1F1D',
+    pericoloSfondoBlocco: '#2A1716',
+    grigioRiquadro: '#2A2F38',
+    bordoCasella: '#6B7484',
+    bordoCasellaSpenta: '#4A515D',
+    intestazioneDa: '#1F5F99',
+    intestazioneA: '#0F2F52',
+    testoSuIntestazione: '#FFFFFF',
+    sottotitoloIntestazione: '#C9D8EA',
   },
 } as const;
 
@@ -69,3 +114,12 @@ export const Spacing = {
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
 export const MaxContentWidth = 800;
+
+/** Raggi degli angoli dei mockup. */
+export const Raggi = {
+  riquadro: 12,
+  pulsante: 14,
+  scheda: 16,
+  intestazione: 26,
+  pillola: 999,
+} as const;
