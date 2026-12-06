@@ -9,10 +9,14 @@ export type SchedaInElenco = {
   stato: StatoScheda;
   golCasa: number | null;
   golOspite: number | null;
+  // solo a giornata pubblicata: prima il server non lo manda
+  punteggio?: number | null;
 };
 
 export type GiornataDiSchede = {
   numero: number;
+  // true quando i punteggi della giornata sono stati pubblicati
+  pubblicata: boolean;
   // primo calcio d'inizio della giornata: da allora le schede sono chiuse
   inizio: string;
   schede: SchedaInElenco[];
@@ -54,6 +58,7 @@ type RispostaElenco = {
   giornate: {
     numero: number;
     inizio: string;
+    pubblicata?: boolean;
     schede: {
       id: string;
       squadra_casa: string;
@@ -62,6 +67,7 @@ type RispostaElenco = {
       stato: StatoScheda;
       gol_casa: number | null;
       gol_ospite: number | null;
+      punteggio?: number | null;
     }[];
   }[];
 };
@@ -99,6 +105,7 @@ export async function leggiMieSchede(idLega: string): Promise<LeMieSchede> {
     giornate: risposta.giornate.map((giornata) => ({
       numero: giornata.numero,
       inizio: giornata.inizio,
+      pubblicata: giornata.pubblicata ?? false,
       schede: giornata.schede.map((scheda) => ({
         id: scheda.id,
         squadraCasa: scheda.squadra_casa,
@@ -107,6 +114,7 @@ export async function leggiMieSchede(idLega: string): Promise<LeMieSchede> {
         stato: scheda.stato,
         golCasa: scheda.gol_casa,
         golOspite: scheda.gol_ospite,
+        ...(giornata.pubblicata ? { punteggio: scheda.punteggio ?? 0 } : {}),
       })),
     })),
   };

@@ -13,15 +13,16 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icona, Intestazione, Pillola, RiquadroAvviso } from '@/components/ui';
+import { Colors } from '@/constants/theme';
 import { CompilazioneSchedaControl, type EsitoScheda } from '@/schede/control/CompilazioneSchedaControl';
 import type { Rosa, Scheda } from '@/schede/dao/schedaDao';
 import { CALCIATORI_DA_SCHIERARE, GOL_MASSIMI, leggiGol, MESSAGGI } from '@/schede/validazione/scheda';
 
-import { Intestazione, RosaSquadra, Stemma } from './componentiScheda';
+import { RosaSquadra, Stemma } from './componentiScheda';
 import { formattaDataOra } from './formattazionePartita';
 import SchedaChiusaBoundary from './SchedaChiusaBoundary';
-import { stiliSchede } from './schede.stili';
-import { stili } from './selezionePartite.stili';
+import { stili, stiliSchede } from './schede.stili';
 
 type Errori = { risultato?: string; calciatori?: string; generale?: string };
 
@@ -173,6 +174,7 @@ export default function SchedaDiGiornataBoundary({ idScheda }: { idScheda: strin
                   bloccato={invio}
                   onCambia={(testo) => cambiaGol(impostaGolCasa, testo)}
                 />
+                <Text style={stiliSchede.trattino}>–</Text>
                 <CampoGol
                   ospite
                   squadra={esito.scheda.squadraOspite}
@@ -190,16 +192,19 @@ export default function SchedaDiGiornataBoundary({ idScheda }: { idScheda: strin
               onLayout={(e) => (posizioni.current.calciatori = e.nativeEvent.layout.y)}>
               <View style={stili.rigaSezione}>
                 <Text style={stili.sezione}>CALCIATORI SCHIERATI</Text>
-                <Text accessibilityLiveRegion="polite" style={stili.contatore}>
-                  {scelti.length}/{CALCIATORI_DA_SCHIERARE}
-                </Text>
+                <View accessibilityLiveRegion="polite">
+                  <Pillola
+                    testo={`${scelti.length}/${CALCIATORI_DA_SCHIERARE}`}
+                    tono={scelti.length === CALCIATORI_DA_SCHIERARE ? 'blu' : 'arancione'}
+                  />
+                </View>
               </View>
               <View style={stiliSchede.conteggi}>
                 {[esito.scheda.squadraCasa, esito.scheda.squadraOspite].map((rosa) => (
                   <Conteggio key={rosa.id} rosa={rosa} scelti={scelti} />
                 ))}
               </View>
-              <Text style={stili.testo}>
+              <Text style={stiliSchede.indicazione}>
                 Schiera 5 calciatori in totale, con almeno 1 calciatore per ciascuna squadra.
               </Text>
               {errori.calciatori && <Errore testo={errori.calciatori} />}
@@ -247,11 +252,7 @@ export default function SchedaDiGiornataBoundary({ idScheda }: { idScheda: strin
 }
 
 function Errore({ testo }: { testo: string }) {
-  return (
-    <View style={stiliSchede.riquadroErrore}>
-      <Text accessibilityRole="alert" style={stiliSchede.testoRiquadroErrore}>{testo}</Text>
-    </View>
-  );
+  return <RiquadroAvviso tono="errore" testo={testo} />;
 }
 
 type PropCampo = {
@@ -308,13 +309,15 @@ function CampoGol({ squadra, valore, ospite, errato, bloccato, onCambia }: PropC
 function Conteggio({ rosa, scelti }: { rosa: Rosa; scelti: number[] }) {
   const numero = rosa.calciatori.filter((c) => scelti.includes(c.id)).length;
   const manca = numero === 0 && scelti.length > 0;
+  const colore = manca ? Colors.light.danger : Colors.light.link;
 
   return (
-    <View style={[stiliSchede.conteggio, manca ? stiliSchede.mancante : stiliSchede.salvata]}>
+    <View style={[stiliSchede.conteggio, manca ? stiliSchede.conteggioMancante : stiliSchede.conteggioOk]}>
+      <Icona nome={manca ? 'avviso' : 'spunta'} colore={colore} dimensione={18} />
       <Text
         style={[
-          stiliSchede.testoEtichetta,
-          manca ? stiliSchede.testoMancante : stiliSchede.testoSalvata,
+          stiliSchede.testoConteggio,
+          manca ? stiliSchede.testoConteggioMancante : stiliSchede.testoConteggioOk,
         ]}>
         {rosa.nome}: {numero} (min. 1)
       </Text>
