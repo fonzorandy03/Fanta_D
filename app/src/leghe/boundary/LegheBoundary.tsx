@@ -6,29 +6,38 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-import { ConsultazioneLegaControl, type EsitoLeghe, type LegaUtente } from '@/leghe/control/ConsultazioneLegaControl';
+import { ConsultazioneLegaControl, type LegaUtente } from '@/leghe/control/ConsultazioneLegaControl';
 
-type Proprieta = {
+type Esito<T> = { ok: true; dati: T[] | null } | { ok: false; errore: string };
+
+type Proprieta<T> = {
   titolo: string;
   idLega?: string;
-  children: (leghe: LegaUtente[]) => ReactNode;
+  /** Lettura delle leghe da mostrare; senza, ConsultazioneLegaControl.consulta(idLega). */
+  carica?: () => Promise<Esito<T>>;
+  children: (leghe: T[]) => ReactNode;
 };
 
-export function LegheBoundary(proprieta: Proprieta) {
+export function LegheBoundary<T = LegaUtente>(proprieta: Proprieta<T>) {
   const attiva = useIsFocused();
   return attiva ? <ContenutoLeghe key={proprieta.idLega} {...proprieta} /> : null;
 }
 
-function ContenutoLeghe({ titolo, idLega, children }: Proprieta) {
+function ContenutoLeghe<T>({ titolo, idLega, carica, children }: Proprieta<T>) {
   const [tentativo, impostaTentativo] = useState(0);
-  const [esito, impostaEsito] = useState<EsitoLeghe>();
+  const [esito, impostaEsito] = useState<Esito<T>>();
 
   useEffect(() => {
     let attivo = true;
-    void ConsultazioneLegaControl.consulta(idLega).then((risultato) => {
+    const lettura = carica
+      ? carica()
+      : (ConsultazioneLegaControl.consulta(idLega) as Promise<Esito<T>>);
+    void lettura.then((risultato) => {
       if (attivo) impostaEsito(risultato);
     });
     return () => { attivo = false; };
+    // carica è fissa per ogni schermata: la lettura riparte con idLega e con "Riprova"
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idLega, tentativo]);
 
   function contenuto() {

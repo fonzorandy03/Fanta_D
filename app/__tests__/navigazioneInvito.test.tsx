@@ -14,7 +14,7 @@ jest.mock('expo-router', () => ({
   useLocalSearchParams: () => ({ idLega: 'lega-test' }),
 }));
 jest.mock('@/leghe/control/ConsultazioneLegaControl', () => ({
-  ConsultazioneLegaControl: { consulta: jest.fn() },
+  ConsultazioneLegaControl: { consulta: jest.fn(), consultaMieLeghe: jest.fn() },
 }));
 
 const lega = { id: 'lega-test', nome: 'Lega Test', presidente: true };
@@ -23,7 +23,10 @@ jest.setTimeout(15000);
 beforeEach(() => jest.clearAllMocks());
 
 test('il nome della lega apre la sua pagina', async () => {
-  jest.mocked(ConsultazioneLegaControl.consulta).mockResolvedValue({ ok: true, dati: [lega] });
+  jest.mocked(ConsultazioneLegaControl.consultaMieLeghe).mockResolvedValue({
+    ok: true,
+    dati: [{ ...lega, girone: 'Girone G', partecipanti: 1 }],
+  });
   await render(<ElencoLegheBoundary />);
 
   expect(await screen.findByText(lega.nome)).toBeTruthy();

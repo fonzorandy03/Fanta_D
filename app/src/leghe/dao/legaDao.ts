@@ -29,6 +29,49 @@ function client() {
   return (require('@/lib/supabase') as typeof import('@/lib/supabase')).supabase;
 }
 
+/** Una lega dell'elenco "Le mie leghe" (FD-RF-25, mockup FD-MU-6). */
+export type LegaPartecipata = {
+  id: string;
+  nome: string;
+  girone: string;
+  partecipanti: number;
+  presidente: boolean;
+};
+
+type PartecipazioneRiga = {
+  ruolo: string;
+  lega: { id: string; nome: string; girone: { nome: string }; partecipazione: { count: number }[] };
+};
+
+/**
+ * Leghe a cui partecipa l'utente autenticato, in ordine di nome; null senza sessione.
+ * L'elenco parte dalle sue righe di partecipazione: la RLS di lega fa leggere una lega
+ * anche a chi ha solo un invito "inviato". Inviti e richieste in attesa stanno in invito,
+ * quindi non compaiono e non entrano nel conteggio dei partecipanti.
+ */
+export async function leggiMieLeghe(): Promise<LegaPartecipata[] | null> {
+  const supabase = client();
+  const { data: { session }, error: erroreSessione } = await supabase.auth.getSession();
+  if (erroreSessione) throw erroreSessione;
+  if (!session) return null;
+
+  const { data, error } = await supabase.from('partecipazione')
+    .select('ruolo,lega(id,nome,girone(nome),partecipazione(count))')
+    .eq('utente_id', session.user.id)
+    .overrideTypes<PartecipazioneRiga[], { merge: false }>();
+  if (error) throw error;
+
+  return data
+    .map(({ ruolo, lega }) => ({
+      id: lega.id,
+      nome: lega.nome,
+      girone: lega.girone.nome,
+      partecipanti: lega.partecipazione[0]?.count ?? 0,
+      presidente: ruolo === 'presidente',
+    }))
+    .sort((a, b) => a.nome.localeCompare(b.nome));
+}
+
 /**
  * Salva lega, regolamento e Presidente in un'unica operazione (crea_lega).
  * Senza regolamento valgono i default del database.
