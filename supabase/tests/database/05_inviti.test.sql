@@ -3,7 +3,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(21);
+select plan(22);
 
 -- ---------------------------------------------------------------
 -- Dati di prova (spariscono con il rollback finale)
@@ -94,11 +94,25 @@ select is((select count(*) from public.lega where id = 'aaaaaaaa-0000-0000-0000-
 select throws_ok($$update public.invito set email_destinatario = 'altra@test.it' where lega_id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,
   '42501', null, 'l''invitato NON cambia l''email dell''invito');
 
-select lives_ok($$update public.invito set stato = 'accettato' where lega_id = 'aaaaaaaa-0000-0000-0000-000000000001'$$,
-  'l''invitato accetta l''invito');
+-- L'invitato risponde solo con rispondi_invito (US_FD_24): un update diretto
+-- non ha effetto, sia che venga rifiutato sia che non trovi righe aggiornabili.
+do $$
+begin
+  update public.invito set stato = 'accettato' where lega_id = 'aaaaaaaa-0000-0000-0000-000000000001';
+exception when insufficient_privilege then
+  null;
+end;
+$$;
 
-select is((select stato from public.invito where lega_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'accettato',
-  'lo stato dell''invito è accettato');
+select is((select stato from public.invito where lega_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'inviato',
+  'l''invitato NON cambia lo stato con un update diretto');
+
+select is(public.rispondi_invito((select id from public.invito where lega_id = 'aaaaaaaa-0000-0000-0000-000000000001'), true),
+  'in_attesa_approvazione', 'l''invitato accetta l''invito con rispondi_invito');
+
+reset role;
+select is((select stato from public.invito where lega_id = 'aaaaaaaa-0000-0000-0000-000000000001'), 'in_attesa_approvazione',
+  'lo stato dell''invito è in_attesa_approvazione (UC-FD-05 passo 8)');
 
 -- come sistema (postgres, senza RLS)
 reset role;
