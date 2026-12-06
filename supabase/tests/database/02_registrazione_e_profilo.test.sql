@@ -3,7 +3,7 @@
 
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(19);
 
 -- ---------------------------------------------------------------
 -- Dati di prova (spariscono con il rollback finale)
@@ -16,7 +16,7 @@ cross join (values ('Test Avellino', 'Avellino'), ('Test Nocerina', 'Nocera Infe
                    ('Test Sorrento', 'Sorrento'), ('Test Latina', 'Latina')) as s (nome, citta)
 where g.nome = 'Girone Test';
 
--- La registrazione passa nome utente e squadra del cuore, come fa l'app
+-- Profili di prova con una squadra del cuore già impostata.
 insert into auth.users (id, email, raw_user_meta_data)
 select u.id, u.email, jsonb_build_object('nome_utente', u.nome, 'squadra_cuore_id', s.id)
 from (values
@@ -38,9 +38,15 @@ select is((select count(*) from public.utente where id in ('11111111-1111-1111-1
 select is((select squadra_cuore_id from public.utente where id = '11111111-1111-1111-1111-111111111111'), (select id from public.squadra where nome = 'Test Avellino'),
   'la squadra del cuore scelta alla registrazione viene salvata');
 
-select throws_ok(
-  $$insert into auth.users (id, email, raw_user_meta_data) values (gen_random_uuid(), 'senza.squadra@test.it', '{"nome_utente": "senza_squadra"}')$$,
-  '23502', null, 'NON ci si registra senza squadra del cuore');
+select lives_ok(
+  $$insert into auth.users (id, email, raw_user_meta_data)
+    values ('02500000-0000-4000-8000-000000000001', 'senza.squadra@example.test', '{"nome_utente": "senza_squadra"}')$$,
+  'al primo passo si registra un account senza squadra del cuore');
+
+select ok(exists (
+    select 1 from public.utente
+    where id = '02500000-0000-4000-8000-000000000001' and squadra_cuore_id is null),
+  'il profilo viene creato e la squadra del cuore resta da scegliere');
 
 select throws_ok(
   $$insert into auth.users (id, email, raw_user_meta_data)
