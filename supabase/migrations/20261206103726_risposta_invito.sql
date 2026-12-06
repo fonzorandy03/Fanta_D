@@ -1,8 +1,8 @@
 -- US_FD_24: adesione a una lega tramite invito (FD-RF-24, UC-FD-05 passi 5-8, 7.a, 6.a1)
 
 -- ---------------------------------------------------------------------
--- Stato intermedio: dopo "Accetta invito" la richiesta resta in sospeso
--- finché il Presidente non l'approva (UC-FD-05 passi 8 e 9)
+-- Stato intermedio: dopo "Accetta invito" la richiesta resta in attesa di
+-- approvazione finché il Presidente non decide (UC-FD-05 passi 8 e 9)
 -- ---------------------------------------------------------------------
 alter table public.invito drop constraint invito_stato_check;
 alter table public.invito add constraint invito_stato_check
