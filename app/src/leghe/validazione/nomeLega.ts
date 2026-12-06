@@ -1,4 +1,4 @@
-// Stessa regola di CreazioneLegaService (UC-FD-01 passo 4, Test Plan 11.2.1).
+// Regola del nome della lega (UC-FD-01 passo 4, Test Plan 11.2.1).
 const FORMATO_NOME_LEGA = /^[A-Za-zÀ-ÿ0-9 '’-]{3,30}$/;
 
 export const MESSAGGIO_NOME_LEGA =

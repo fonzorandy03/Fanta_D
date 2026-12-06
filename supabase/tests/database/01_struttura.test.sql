@@ -47,8 +47,8 @@ select ok(not has_function_privilege('anon', 'public.crea_lega(varchar, smallint
 select ok(not has_function_privilege('anon', 'public.invia_invito(uuid, varchar)', 'EXECUTE'),
   'chi non è autenticato NON può chiamare invia_invito');
 
-select ok(has_function_privilege('authenticated', 'public.invia_invito(uuid, varchar)', 'EXECUTE'),
-  'un utente autenticato può chiamare invia_invito');
+select ok(not has_function_privilege('authenticated', 'public.invia_invito(uuid, varchar)', 'EXECUTE'),
+  'un utente autenticato NON può chiamare invia_invito');
 
 select * from finish();
 rollback;

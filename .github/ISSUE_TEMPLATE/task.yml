@@ -1,0 +1,59 @@
+name: Task
+description: Un task = una user story = un'issue, un branch, una PR piccola
+title: "US_FD_NN Nome"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Prima di iniziare**
+        - Il branch si chiama `US_FD_NN-descrizione` (o `TK_FD_NN-descrizione` per le card tecniche), per esempio `US_FD_05-modifica-profilo`.
+        - Il piano va approvato prima di scrivere codice.
+        - Apri una sola PR, piccola.
+
+  - type: input
+    id: user-story
+    attributes:
+      label: User story
+      description: ID e nome della US_FD_NN (o TK_FD_NN per le card tecniche).
+      placeholder: "US_FD_05 Modifica profilo"
+    validations:
+      required: true
+
+  - type: textarea
+    id: documenti
+    attributes:
+      label: Documenti da usare come specifica
+      description: Un percorso per riga. Solo quelli utili.
+      placeholder: "- [percorso del documento]"
+    validations:
+      required: true
+
+  - type: textarea
+    id: ambito
+    attributes:
+      label: Ambito
+      description: File e funzioni da toccare, e cosa NON toccare.
+      placeholder: |
+        Da toccare: [file e funzioni]
+        Da NON toccare: [file e funzioni]
+    validations:
+      required: true
+
+  - type: textarea
+    id: verifica
+    attributes:
+      label: Verifica
+      description: "Test frame da coprire (TF01–TFnn) e file di test. Cartelle: app/__tests__/ (Jest), supabase/tests/database/ (pgTAP), supabase/functions/<modulo>/ (deno test)."
+      placeholder: |
+        Test frame: TF01–TF[nn]
+        File di test: [percorso del file di test]
+    validations:
+      required: true
+
+  - type: textarea
+    id: note
+    attributes:
+      label: Note e dipendenze
+      description: Facoltativo. Per esempio, altri task da completare prima.
+    validations:
+      required: false
