@@ -26,6 +26,7 @@ const ICONE = {
     web: 'logout',
   },
   piu: { ios: 'plus', android: 'add', web: 'add' },
+  meno: { ios: 'minus', android: 'remove', web: 'remove' },
 } as const satisfies Record<string, SymbolViewProps['name']>;
 
 export type NomeIcona = keyof typeof ICONE;
