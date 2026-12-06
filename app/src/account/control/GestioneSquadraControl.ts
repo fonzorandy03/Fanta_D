@@ -1,6 +1,7 @@
 // UC-FD-04: scelta della squadra del cuore, al passo 2 della registrazione
 // (US_FD_31) e, in seguito, dal profilo (US_FD_13).
 import { leggiSquadraCuore, leggiSquadre, salvaSquadraCuore } from '@/account/dao/squadraCuoreDao';
+import { notificaSquadraCuoreCambiata } from '@/account/control/SquadraCuoreCambiata';
 import { MESSAGGIO_SQUADRA, validaSquadraCuore, type Squadra } from '@/account/validazione/squadraCuore';
 
 export { MESSAGGIO_SQUADRA, type Squadra };
@@ -48,9 +49,13 @@ export const GestioneSquadraControl = {
 
     try {
       await salvaSquadraCuore(squadraId);
-      return { ok: true };
     } catch {
       return { ok: false, errore: MESSAGGIO_SALVATAGGIO };
     }
+
+    // la squadra è salvata: chi mostra dati che ne dipendono (calendario delle
+    // partite in casa) li ricarica subito
+    notificaSquadraCuoreCambiata();
+    return { ok: true };
   },
 };
