@@ -1,6 +1,7 @@
 import { Link, useLocalSearchParams } from 'expo-router';
 
 import { LegheBoundary } from '@/leghe/boundary/LegheBoundary';
+import { PartecipantiLegaBoundary } from '@/leghe/boundary/PartecipantiLegaBoundary';
 import { ThemedText } from '@/components/themed-text';
 
 export default function PaginaLegaBoundary() {
@@ -11,6 +12,7 @@ export default function PaginaLegaBoundary() {
       {([lega]) => lega ? (
         <>
           <ThemedText type="subtitle">{lega.nome}</ThemedText>
+          <PartecipantiLegaBoundary idLega={lega.id} />
           {lega.presidente && (
             <>
               <Link href={{ pathname: '/lega/[idLega]/partecipanti', params: { idLega: lega.id } }}>
