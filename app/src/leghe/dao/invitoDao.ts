@@ -44,6 +44,55 @@ export async function leggiRichiesteLega(idLega: string): Promise<RichiestaParte
   return data.map(({ id, nome_utente }: { id: string; nome_utente: string }) => ({ id, nomeUtente: nome_utente }));
 }
 
+/** Dettagli della lega mostrati all'invitato (mockup FD-MU-10). */
+export type DettagliInvito = {
+  nomeLega: string;
+  presidente: string;
+  girone: string;
+  partecipanti: number;
+};
+
+export type StatoRisposta = 'in_attesa_approvazione' | 'rifiutato';
+
+type ErroreRpc = { code?: string; message?: string };
+
+// leggi_invito e rispondi_invito non sono eseguibili da anon (42501) e
+// rifiutano una chiamata senza utente con "Utente non autenticato".
+function erroreInvito(error: ErroreRpc): Error {
+  if (error.code === '42501' || error.message === 'Utente non autenticato') {
+    return new Error('non_autenticato');
+  }
+  return new Error(error.message ?? 'invito_non_disponibile');
+}
+
+/** UC-FD-05 passo 6 e 6.a1: null se l'invito non è valido o è scaduto. */
+export async function leggiInvito(idInvito: string): Promise<DettagliInvito | null> {
+  const { supabase } = await import('@/lib/supabase');
+  const { data, error } = await supabase.rpc('leggi_invito', { p_invito_id: idInvito });
+  if (error) throw erroreInvito(error);
+  if (data === null) return null;
+  const { nome_lega, presidente, girone, partecipanti } = data as {
+    nome_lega: string;
+    presidente: string;
+    girone: string;
+    partecipanti: number;
+  };
+  return { nomeLega: nome_lega, presidente, girone, partecipanti };
+}
+
+/** UC-FD-05 passi 7-8 e 7.a: nuovo stato, oppure null se l'invito non è valido. */
+export async function rispondiInvito(idInvito: string, accetta: boolean): Promise<StatoRisposta | null> {
+  const { supabase } = await import('@/lib/supabase');
+  const { data, error } = await supabase.rpc('rispondi_invito', {
+    p_invito_id: idInvito,
+    p_accetta: accetta,
+  });
+  if (error) throw erroreInvito(error);
+  if (data === null) return null;
+  if (data !== 'in_attesa_approvazione' && data !== 'rifiutato') throw new Error('risposta_invito_non_valida');
+  return data;
+}
+
 export async function decidiRichiestaLega(idInvito: string, accetta: boolean): Promise<void> {
   const { supabase } = await import('@/lib/supabase');
   const { error } = await supabase.rpc('decidi_richiesta_lega', {

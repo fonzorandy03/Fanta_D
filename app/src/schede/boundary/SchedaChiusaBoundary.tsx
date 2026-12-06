@@ -2,12 +2,13 @@
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Icona, Intestazione, Pillola, RiquadroAvviso } from '@/components/ui';
+import { Colors } from '@/constants/theme';
 import type { Rosa, Scheda } from '@/schede/dao/schedaDao';
 import { CALCIATORI_DA_SCHIERARE, MESSAGGI } from '@/schede/validazione/scheda';
 
-import { Intestazione, RosaSquadra, Stemma } from './componentiScheda';
-import { stiliSchede } from './schede.stili';
-import { stili } from './selezionePartite.stili';
+import { RosaSquadra, Stemma } from './componentiScheda';
+import { stili, stiliSchede } from './schede.stili';
 
 export default function SchedaChiusaBoundary({
   scheda,
@@ -31,46 +32,40 @@ export default function SchedaChiusaBoundary({
 
       <ScrollView style={stili.schermata} contentContainerStyle={stili.contenuto}>
         <View style={stiliSchede.chiusura}>
-          <Text style={stiliSchede.lucchetto}>🔒</Text>
-          <Text style={stiliSchede.titoloChiusura}>La scheda è chiusa</Text>
+          <View style={stiliSchede.lucchetto}>
+            <Icona nome="lucchetto" colore={Colors.light.testoDebole} dimensione={26} />
+          </View>
+          <Text accessibilityRole="header" style={stiliSchede.titoloChiusura}>La scheda è chiusa</Text>
+          <Text style={stiliSchede.testoChiusura}>{MESSAGGI.nonModificabile}</Text>
         </View>
 
-        <View accessibilityRole="alert" style={stiliSchede.riquadroErrore}>
-          <Text style={stiliSchede.testoRiquadroErrore}>{MESSAGGI.nonModificabile}</Text>
-          {!scheda.salvataAlmenoUnaVolta && (
-            <Text style={stiliSchede.testoRiquadroErrore}>{MESSAGGI.maiSalvata}</Text>
-          )}
-        </View>
+        {!scheda.salvataAlmenoUnaVolta && <RiquadroAvviso tono="errore" testo={MESSAGGI.maiSalvata} />}
 
         <View style={stiliSchede.scheda}>
           <View style={stili.rigaSezione}>
             <Text style={stili.sezione}>RISULTATO ESATTO</Text>
-            {scheda.golCasa === null && (
-              <View style={[stiliSchede.etichetta, stiliSchede.mancante]}>
-                <Text style={[stiliSchede.testoEtichetta, stiliSchede.testoMancante]}>
-                  Non inserito
-                </Text>
-              </View>
-            )}
+            {scheda.golCasa === null && <Pillola testo="Non inserito" tono="rosso" />}
           </View>
           <View style={stiliSchede.risultato}>
             <Gol squadra={squadraCasa} gol={scheda.golCasa} />
+            <Text style={stiliSchede.trattino}>–</Text>
             <Gol squadra={squadraOspite} gol={scheda.golOspite} ospite />
           </View>
         </View>
 
         <View style={stili.rigaSezione}>
           <Text style={stili.sezione}>CALCIATORI SCHIERATI</Text>
-          <Text style={stili.contatore}>
-            {schierati.length}/{CALCIATORI_DA_SCHIERARE}
-          </Text>
+          <Pillola
+            testo={`${schierati.length}/${CALCIATORI_DA_SCHIERARE}`}
+            tono={schierati.length === CALCIATORI_DA_SCHIERARE ? 'blu' : 'rosso'}
+          />
         </View>
         {[squadraCasa, squadraOspite].map((rosa) => (
           <RosaSquadra key={rosa.id} rosa={rosa} scelti={schierati} bonusGol={scheda.bonusGol} />
         ))}
 
-        <Pressable accessibilityRole="button" onPress={onTorna} style={stili.pulsante}>
-          <Text style={stili.testoPulsante}>Torna alle schede</Text>
+        <Pressable accessibilityRole="button" onPress={onTorna} style={stili.pulsanteContorno}>
+          <Text style={stili.testoPulsanteContorno}>Torna alle schede</Text>
         </Pressable>
       </ScrollView>
     </SafeAreaView>

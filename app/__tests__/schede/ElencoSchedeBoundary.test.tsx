@@ -32,11 +32,13 @@ const SCHEDE = {
   giornate: [
     {
       numero: 3,
+      pubblicata: false,
       inizio: '2026-12-11T14:00:00Z',
       schede: [scheda('a', 'Angri'), scheda('b', 'Nocera', { stato: 'salvata', golCasa: 2, golOspite: 1 })],
     },
     {
       numero: 2,
+      pubblicata: false,
       inizio: '2026-12-04T14:00:00Z',
       schede: [scheda('c', 'Sorrento', { stato: 'chiusa' })],
     },
@@ -75,6 +77,32 @@ it('dà accesso alle giornate precedenti', async () => {
   await fireEvent.press(await screen.findByRole('button', { name: 'Giornata 2' }));
 
   expect(screen.getByRole('button', { name: /Sorrento – Solofra.*Chiusa/ })).toBeTruthy();
+});
+
+it('nelle giornate pubblicate mostra i punti e apre il dettaglio del punteggio', async () => {
+  leggi.mockResolvedValue({
+    ...SCHEDE,
+    giornate: [
+      SCHEDE.giornate[0],
+      {
+        ...SCHEDE.giornate[1],
+        pubblicata: true,
+        schede: [
+          scheda('c', 'Sorrento', { stato: 'chiusa', punteggio: 10.5 }),
+          scheda('d', 'Cava', { stato: 'chiusa', punteggio: 0 }),
+        ],
+      },
+    ],
+  });
+  await apri();
+
+  await fireEvent.press(await screen.findByRole('button', { name: 'Giornata 2' }));
+
+  expect(screen.getByText('10,5 punti')).toBeTruthy();
+  expect(screen.getByText('0 punti')).toBeTruthy();
+  expect(screen.queryByText('Chiusa')).toBeNull();
+  await fireEvent.press(screen.getByRole('button', { name: 'Sorrento – Solofra, 10,5 punti' }));
+  expect(mockPush).toHaveBeenCalledWith({ pathname: '/scheda/[id]/punteggio', params: { id: 'c' } });
 });
 
 it('avvisa quando la giornata è iniziata', async () => {

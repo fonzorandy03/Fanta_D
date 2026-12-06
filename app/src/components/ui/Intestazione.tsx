@@ -19,6 +19,8 @@ type Proprieta = {
 
 export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro }: Proprieta) {
   const tema = useTheme();
+  // la Home (che ha il saluto sopra il titolo) ha gli angoli più tondi
+  const raggio = soprattitolo ? Raggi.intestazioneHome : Raggi.intestazione;
   const sfumatura = `linear-gradient(165deg, ${tema.intestazioneDa} 0%, ${tema.intestazioneA} 85%)`;
   // la sfumatura è nello stile di React Native, senza librerie: dove non è
   // supportata resta il colore pieno
@@ -28,7 +30,7 @@ export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro }: 
   } as ViewStyle;
 
   return (
-    <View style={[stili.intestazione, sfondo]}>
+    <View style={[stili.intestazione, { borderBottomLeftRadius: raggio, borderBottomRightRadius: raggio }, sfondo]}>
       <SafeAreaView edges={['top', 'left', 'right']} style={stili.riga}>
         {onIndietro && (
           <Pressable
@@ -60,8 +62,6 @@ const stili = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
     paddingBottom: 20,
-    borderBottomLeftRadius: Raggi.intestazione,
-    borderBottomRightRadius: Raggi.intestazione,
   },
   riga: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   indietro: {

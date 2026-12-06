@@ -4,35 +4,44 @@ import { ActivityIndicator, Pressable } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Schermata } from '@/components/ui';
-import { ConsultazioneLegaControl, type EsitoLeghe, type LegaUtente } from '@/leghe/control/ConsultazioneLegaControl';
+import { ConsultazioneLegaControl, type LegaUtente } from '@/leghe/control/ConsultazioneLegaControl';
 
-type Proprieta = {
+type Esito<T> = { ok: true; dati: T[] | null } | { ok: false; errore: string };
+
+type Proprieta<T> = {
   titolo: string;
   sottotitolo?: string;
   soprattitolo?: string;
   idLega?: string;
   /** Mostra il pulsante "Indietro" nell'intestazione. */
   onIndietro?: () => void;
-  children: (leghe: LegaUtente[]) => ReactNode;
+  /** Lettura delle leghe da mostrare; senza, ConsultazioneLegaControl.consulta(idLega). */
+  carica?: () => Promise<Esito<T>>;
+  children: (leghe: T[]) => ReactNode;
 };
 
 // Le schermate della barra restano montate quando si cambia scheda: i dati si
 // leggono di nuovo ogni volta che la schermata torna in primo piano.
-export function LegheBoundary(proprieta: Proprieta) {
+export function LegheBoundary<T = LegaUtente>(proprieta: Proprieta<T>) {
   const attiva = useIsFocused();
   return attiva ? <ContenutoLeghe key={proprieta.idLega} {...proprieta} /> : null;
 }
 
-function ContenutoLeghe({ titolo, sottotitolo, soprattitolo, idLega, onIndietro, children }: Proprieta) {
+function ContenutoLeghe<T>({ titolo, sottotitolo, soprattitolo, idLega, carica, onIndietro, children }: Proprieta<T>) {
   const [tentativo, impostaTentativo] = useState(0);
-  const [esito, impostaEsito] = useState<EsitoLeghe>();
+  const [esito, impostaEsito] = useState<Esito<T>>();
 
   useEffect(() => {
     let attivo = true;
-    void ConsultazioneLegaControl.consulta(idLega).then((risultato) => {
+    const lettura = carica
+      ? carica()
+      : (ConsultazioneLegaControl.consulta(idLega) as Promise<Esito<T>>);
+    void lettura.then((risultato) => {
       if (attivo) impostaEsito(risultato);
     });
     return () => { attivo = false; };
+    // carica è fissa per ogni schermata: la lettura riparte con idLega e con "Riprova"
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [idLega, tentativo]);
 
   function contenuto() {

@@ -29,6 +29,8 @@ type Proprieta = {
   /** "accento" è il pulsante arancione (testo scuro: il bianco sull'arancione non si legge). */
   tono?: 'primario' | 'accento';
   testID?: string;
+  /** Ruolo per i lettori di schermo; di norma "link" con href e "button" senza. */
+  ruolo?: 'button' | 'link';
 };
 
 export function PulsantePrincipale({
@@ -41,6 +43,7 @@ export function PulsantePrincipale({
   caricamento,
   tono = 'primario',
   testID,
+  ruolo,
 }: Proprieta) {
   const tema = useTheme();
   const spento = disabilitato || caricamento;
@@ -49,7 +52,7 @@ export function PulsantePrincipale({
 
   return conCollegamento(href, (
     <Pressable
-      accessibilityRole={href ? 'link' : 'button'}
+      accessibilityRole={ruolo ?? (href ? 'link' : 'button')}
       accessibilityLabel={etichetta}
       accessibilityState={{ disabled: !!spento, busy: !!caricamento }}
       disabled={spento}

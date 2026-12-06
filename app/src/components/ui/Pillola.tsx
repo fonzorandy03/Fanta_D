@@ -7,9 +7,9 @@ import { useTheme } from '@/hooks/use-theme';
 
 export type TonoPillola = 'arancione' | 'blu' | 'verde' | 'rosso' | 'grigio';
 
-type Proprieta = { testo: string; tono: TonoPillola };
+type Proprieta = { testo: string; tono: TonoPillola; accessibilityLabel?: string };
 
-export function Pillola({ testo, tono }: Proprieta) {
+export function Pillola({ testo, tono, accessibilityLabel }: Proprieta) {
   const tema = useTheme();
   const colori = {
     arancione: { sfondo: tema.accentoChiaro, testo: tema.accentoTesto },
@@ -21,7 +21,7 @@ export function Pillola({ testo, tono }: Proprieta) {
 
   return (
     <View style={[stili.pillola, { backgroundColor: colori.sfondo }]}>
-      <Text style={[stili.testo, { color: colori.testo }]}>{testo}</Text>
+      <Text accessibilityLabel={accessibilityLabel} style={[stili.testo, { color: colori.testo }]}>{testo}</Text>
     </View>
   );
 }
