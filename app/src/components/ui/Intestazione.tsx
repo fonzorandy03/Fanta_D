@@ -19,7 +19,7 @@ type Proprieta = {
 
 export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro }: Proprieta) {
   const tema = useTheme();
-  const sfumatura = `linear-gradient(135deg, ${tema.intestazioneDa}, ${tema.intestazioneA})`;
+  const sfumatura = `linear-gradient(165deg, ${tema.intestazioneDa} 0%, ${tema.intestazioneA} 85%)`;
   // la sfumatura è nello stile di React Native, senza librerie: dove non è
   // supportata resta il colore pieno
   const sfondo = {
