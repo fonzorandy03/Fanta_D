@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import CalcoloGiornataBoundary from '@/punteggi/boundary/CalcoloGiornataBoundary';
 
 export default function CalcoloGiornata() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { idLega } = useLocalSearchParams<{ idLega: string }>();
 
-  return <CalcoloGiornataBoundary key={id} idLega={id} />;
+  return <CalcoloGiornataBoundary key={idLega} idLega={idLega} />;
 }

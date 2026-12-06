@@ -15,6 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AutenticazioneControl } from '@/account/control/AutenticazioneControl';
 import type { ErroriAccesso } from '@/account/validazione/accesso';
+import { Logo } from '@/components/ui';
 
 import { stili } from './formLogin.stili';
 
@@ -73,9 +74,7 @@ export default function FormLoginBoundary() {
           contentContainerStyle={stili.contenuto}
           keyboardShouldPersistTaps="handled">
           <View style={stili.intestazione}>
-            <Text accessibilityLabel="FantaD" style={stili.marchio}>
-              Fanta<Text style={stili.accento}>D</Text>
-            </Text>
+            <Logo />
             <Text style={stili.sottotitolo}>Il fantacalcio della Serie D</Text>
             <Text accessibilityRole="header" style={stili.titolo}>Accedi</Text>
             <Text style={stili.sottotitolo}>Entra con il tuo account per giocare nelle tue leghe.</Text>

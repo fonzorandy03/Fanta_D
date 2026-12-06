@@ -2,10 +2,11 @@
 // Presidente come unico partecipante (UC-FD-01 passo 6, card US_FD_03). La
 // gestione dei partecipanti resta nella schermata "Partecipanti".
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { Spacing } from '@/constants/theme';
+import { Avatar, EtichettaSezione, inizialeDi, MessaggioErrore, PulsanteSecondario, Scheda } from '@/components/ui';
+import { Tipografia } from '@/constants/theme';
 import {
   PartecipantiLegaControl,
   type EsitoPartecipanti,
@@ -30,33 +31,37 @@ export function PartecipantiLegaBoundary({ idLega }: { idLega: string }) {
   if (!esito.ok) {
     return (
       <View style={stili.sezione}>
-        <ThemedText accessibilityRole="alert">{esito.errore}</ThemedText>
-        <Pressable
-          accessibilityRole="button"
+        <MessaggioErrore testo={esito.errore} />
+        <PulsanteSecondario
+          etichetta="Riprova"
+          tono="blu"
           onPress={() => {
             impostaEsito(undefined);
             impostaTentativo((valore) => valore + 1);
-          }}>
-          <ThemedText type="linkPrimary">Riprova</ThemedText>
-        </Pressable>
+          }}
+        />
       </View>
     );
   }
 
   return (
     <View style={stili.sezione}>
-      <ThemedText accessibilityRole="header" type="smallBold">
-        Chi partecipa ({esito.membri.length})
-      </ThemedText>
+      <EtichettaSezione testo={`Chi partecipa (${esito.membri.length})`} />
       {esito.membri.map((membro) => (
-        <ThemedText key={membro.id}>
-          {`${membro.nomeUtente} · ${membro.presidente ? 'Presidente di Lega' : 'Fanta-Allenatore'}`}
-        </ThemedText>
+        <Scheda key={membro.id} style={stili.riga}>
+          <Avatar testo={inizialeDi(membro.nomeUtente)} tono={membro.presidente ? 'blu' : 'grigio'} />
+          {/* il testo resta quello di prima: "nome · ruolo" */}
+          <ThemedText style={stili.nome}>
+            {`${membro.nomeUtente} · ${membro.presidente ? 'Presidente di Lega' : 'Fanta-Allenatore'}`}
+          </ThemedText>
+        </Scheda>
       ))}
     </View>
   );
 }
 
 const stili = StyleSheet.create({
-  sezione: { gap: Spacing.two },
+  sezione: { gap: 8 },
+  riga: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 },
+  nome: { flex: 1, ...Tipografia.corpoForte },
 });

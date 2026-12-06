@@ -40,6 +40,10 @@ export const Colors = {
     intestazioneA: '#0F2F52',
     testoSuIntestazione: '#FFFFFF',
     sottotitoloIntestazione: '#C9D8EA',
+    successo: '#2E7D32',
+    successoChiaro: '#E3F3E5',
+    neutroChiaro: '#E9ECF1',
+    avatar: '#7B8494',
   },
   dark: {
     text: '#ffffff',
@@ -72,6 +76,10 @@ export const Colors = {
     intestazioneA: '#0F2F52',
     testoSuIntestazione: '#FFFFFF',
     sottotitoloIntestazione: '#C9D8EA',
+    successo: '#7BC47F',
+    successoChiaro: '#1D3321',
+    neutroChiaro: '#2A2F38',
+    avatar: '#6B7484',
   },
 } as const;
 
@@ -121,5 +129,27 @@ export const Raggi = {
   pulsante: 14,
   scheda: 16,
   intestazione: 26,
+  // l'intestazione della Home (FD-MU-6) è più tondeggiante
+  intestazioneHome: 30,
   pillola: 999,
+  // nomi usati dai componenti di TK_FD_99
+  piccolo: 8,
+  medio: 12,
+  grande: 16,
 } as const;
+
+/** Tipografia dei mockup; il carattere resta quello di sistema. */
+export const Tipografia = {
+  titoloSchermata: { fontSize: 22, lineHeight: 28, fontWeight: '800' },
+  sottotitolo: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+  titoloSezione: { fontSize: 18, lineHeight: 24, fontWeight: '700' },
+  etichettaSezione: { fontSize: 12, lineHeight: 16, fontWeight: '700', letterSpacing: 0.6 },
+  corpo: { fontSize: 16, lineHeight: 22, fontWeight: '500' },
+  corpoForte: { fontSize: 16, lineHeight: 22, fontWeight: '700' },
+  piccolo: { fontSize: 14, lineHeight: 20, fontWeight: '500' },
+  piccoloForte: { fontSize: 14, lineHeight: 20, fontWeight: '700' },
+  pulsante: { fontSize: 16, lineHeight: 20, fontWeight: '700' },
+  pillola: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
+  errore: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
+} as const;
+

@@ -1,29 +1,33 @@
 import { Link, useIsFocused } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { ActivityIndicator, Pressable } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { Schermata } from '@/components/ui';
 import { ConsultazioneLegaControl, type LegaUtente } from '@/leghe/control/ConsultazioneLegaControl';
 
 type Esito<T> = { ok: true; dati: T[] | null } | { ok: false; errore: string };
 
 type Proprieta<T> = {
   titolo: string;
+  sottotitolo?: string;
+  soprattitolo?: string;
   idLega?: string;
+  /** Mostra il pulsante "Indietro" nell'intestazione. */
+  onIndietro?: () => void;
   /** Lettura delle leghe da mostrare; senza, ConsultazioneLegaControl.consulta(idLega). */
   carica?: () => Promise<Esito<T>>;
   children: (leghe: T[]) => ReactNode;
 };
 
+// Le schermate della barra restano montate quando si cambia scheda: i dati si
+// leggono di nuovo ogni volta che la schermata torna in primo piano.
 export function LegheBoundary<T = LegaUtente>(proprieta: Proprieta<T>) {
   const attiva = useIsFocused();
   return attiva ? <ContenutoLeghe key={proprieta.idLega} {...proprieta} /> : null;
 }
 
-function ContenutoLeghe<T>({ titolo, idLega, carica, children }: Proprieta<T>) {
+function ContenutoLeghe<T>({ titolo, sottotitolo, soprattitolo, idLega, carica, onIndietro, children }: Proprieta<T>) {
   const [tentativo, impostaTentativo] = useState(0);
   const [esito, impostaEsito] = useState<Esito<T>>();
 
@@ -62,24 +66,12 @@ function ContenutoLeghe<T>({ titolo, idLega, carica, children }: Proprieta<T>) {
   }
 
   return (
-    <ThemedView style={stili.pagina}>
-      <SafeAreaView style={stili.area}>
-        <ScrollView contentContainerStyle={stili.contenuto}>
-          <ThemedText type="title" accessibilityRole="header">{titolo}</ThemedText>
-          {contenuto()}
-        </ScrollView>
-      </SafeAreaView>
-    </ThemedView>
+    <Schermata
+      titolo={titolo}
+      sottotitolo={sottotitolo}
+      soprattitolo={soprattitolo}
+      onIndietro={onIndietro}>
+      {contenuto()}
+    </Schermata>
   );
 }
-
-const stili = StyleSheet.create({
-  pagina: { flex: 1 },
-  area: { flex: 1, width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center' },
-  contenuto: {
-    gap: Spacing.three,
-    paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.four,
-    paddingBottom: BottomTabInset + Spacing.four,
-  },
-});

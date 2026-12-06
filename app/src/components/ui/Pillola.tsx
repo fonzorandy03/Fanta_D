@@ -1,30 +1,27 @@
-// Pillole di stato dei mockup: Da compilare, Salvata, Non inserito, Chiusa,
-// contatori "n / 5".
+// Pillole di stato dei mockup: Da compilare (arancione), Salvata (blu),
+// Presidente (arancione), In attesa, Accettato, Rifiutato, Scaduto, Annullato.
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Colors, Raggi } from '@/constants/theme';
+import { Raggi, Tipografia } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
-const C = Colors.light;
-
-export type TonoPillola = 'arancione' | 'blu' | 'rosso' | 'grigio';
-
-const COLORI: Record<TonoPillola, { sfondo: string; testo: string }> = {
-  arancione: { sfondo: C.accentoChiaro, testo: C.accentoTesto },
-  blu: { sfondo: C.primarioChiaro, testo: C.link },
-  rosso: { sfondo: C.pericoloChiaro, testo: C.danger },
-  grigio: { sfondo: C.grigioRiquadro, testo: C.testoDebole },
-};
+export type TonoPillola = 'arancione' | 'blu' | 'verde' | 'rosso' | 'grigio';
 
 type Proprieta = { testo: string; tono: TonoPillola; accessibilityLabel?: string };
 
 export function Pillola({ testo, tono, accessibilityLabel }: Proprieta) {
-  const { sfondo, testo: colore } = COLORI[tono];
+  const tema = useTheme();
+  const colori = {
+    arancione: { sfondo: tema.accentoChiaro, testo: tema.accentoTesto },
+    blu: { sfondo: tema.primarioChiaro, testo: tema.link },
+    verde: { sfondo: tema.successoChiaro, testo: tema.successo },
+    rosso: { sfondo: tema.pericoloChiaro, testo: tema.danger },
+    grigio: { sfondo: tema.neutroChiaro, testo: tema.testoDebole },
+  }[tono];
 
   return (
-    <View style={[stili.pillola, { backgroundColor: sfondo }]}>
-      <Text accessibilityLabel={accessibilityLabel} style={[stili.testo, { color: colore }]}>
-        {testo}
-      </Text>
+    <View style={[stili.pillola, { backgroundColor: colori.sfondo }]}>
+      <Text accessibilityLabel={accessibilityLabel} style={[stili.testo, { color: colori.testo }]}>{testo}</Text>
     </View>
   );
 }
@@ -36,5 +33,5 @@ const stili = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
   },
-  testo: { fontSize: 12, lineHeight: 16, fontWeight: '700' },
+  testo: Tipografia.pillola,
 });

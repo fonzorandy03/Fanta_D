@@ -109,19 +109,19 @@ export function SelettoreGirone({ gironeId, errore, disabilitato, onSeleziona }:
 }
 
 const stili = StyleSheet.create({
-  sezione: { gap: 4 },
+  sezione: { gap: 6 },
   etichetta: { color: '#2E323B', fontSize: 14, lineHeight: 20, fontWeight: '600' },
   campo: {
-    minHeight: 52,
+    height: 50,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 8,
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: '#DCE1E8',
     backgroundColor: '#FFFFFF',
-    paddingHorizontal: 16,
+    paddingHorizontal: 14,
   },
   campoErrore: { borderWidth: 1.5, borderColor: '#B3261E' },
   testo: { color: '#2E323B', fontSize: 16, lineHeight: 20 },

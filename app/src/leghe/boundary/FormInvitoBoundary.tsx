@@ -1,7 +1,22 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { StyleSheet, Text, View } from 'react-native';
+
+import {
+  Avatar,
+  CampoTesto,
+  EtichettaSezione,
+  inizialeDi,
+  MessaggioErrore,
+  Pillola,
+  PulsantePrincipale,
+  PulsanteSecondario,
+  RiquadroInfo,
+  Schermata,
+  type TonoPillola,
+} from '@/components/ui';
+import { Tipografia } from '@/constants/theme';
+import { useTheme } from '@/hooks/use-theme';
 
 import { GestioneInvitoControl } from '@/leghe/control/GestioneInvitoControl';
 import type { InvitoInviato } from '@/leghe/dao/invitoDao';
@@ -15,12 +30,22 @@ const etichette: Record<string, string> = {
   annullato: 'Annullato',
 };
 
+const toni: Record<string, TonoPillola> = {
+  inviato: 'arancione',
+  in_attesa_approvazione: 'arancione',
+  accettato: 'blu',
+  rifiutato: 'rosso',
+  scaduto: 'grigio',
+  annullato: 'grigio',
+};
+
 export default function FormInvitoBoundary() {
   const { idLega } = useLocalSearchParams<{ idLega: string }>();
   return <FormInvito key={idLega} idLega={idLega} />;
 }
 
 function FormInvito({ idLega }: { idLega: string }) {
+  const tema = useTheme();
   const invioInCorso = useRef(false);
   const [email, impostaEmail] = useState('');
   const [inviti, impostaInviti] = useState<InvitoInviato[]>();
@@ -73,77 +98,66 @@ function FormInvito({ idLega }: { idLega: string }) {
   }
 
   return (
-    <SafeAreaView style={stili.schermata}>
-      <ScrollView contentContainerStyle={stili.contenuto} keyboardShouldPersistTaps="handled">
-        <Text accessibilityRole="header" style={stili.titolo}>Invita utenti</Text>
-        {inviti && (
-          <View style={stili.scheda}>
-            <Text style={stili.etichetta}>Email del destinatario</Text>
-            <TextInput
-              accessibilityLabel="Email del destinatario"
-              autoCapitalize="none"
-              autoComplete="email"
-              autoCorrect={false}
-              editable={!invio}
-              keyboardType="email-address"
-              onChangeText={impostaEmail}
-              onSubmitEditing={invia}
-              style={stili.input}
-              value={email}
-            />
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ busy: invio, disabled: invio || caricamento }}
-              disabled={invio || caricamento}
-              onPress={invia}
-              style={[stili.pulsante, (invio || caricamento) && stili.disabilitato]}>
-              <Text style={stili.testoPulsante}>{invio ? 'Invio in corso…' : 'Invia invito'}</Text>
-            </Pressable>
-          </View>
-        )}
-        {messaggio && (
-          <Text
-            accessibilityRole={messaggio.errore ? 'alert' : undefined}
-            accessibilityLiveRegion="polite"
-            style={messaggio.errore ? stili.errore : stili.etichetta}>
-            {messaggio.testo}
-          </Text>
-        )}
-        <Text accessibilityRole="header" style={stili.sottotitolo}>Inviti inviati</Text>
-        {caricamento && <Text accessibilityLiveRegion="polite" style={stili.dettaglio}>Caricamento…</Text>}
-        {erroreElenco && (
-          <View style={stili.scheda}>
-            <Text accessibilityRole="alert" style={stili.errore}>{erroreElenco}</Text>
-            <Pressable accessibilityRole="button" onPress={ricarica} style={stili.riprova}>
-              <Text style={stili.testoLink}>Riprova</Text>
-            </Pressable>
-          </View>
-        )}
-        {!caricamento && inviti?.length === 0 && <Text style={stili.dettaglio}>Nessun invito inviato.</Text>}
-        {inviti?.map((invito) => (
-          <View key={invito.id} style={stili.scheda}>
-            <Text style={stili.etichetta}>{invito.email}</Text>
-            <Text style={stili.dettaglio}>{etichette[invito.stato] ?? invito.stato}</Text>
-          </View>
-        ))}
-      </ScrollView>
-    </SafeAreaView>
+    <Schermata
+      titolo="Invita utenti"
+      onIndietro={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+      {inviti && (
+        <>
+          <CampoTesto
+            etichetta="Email del destinatario"
+            autoCapitalize="none"
+            autoComplete="email"
+            autoCorrect={false}
+            editable={!invio}
+            keyboardType="email-address"
+            errore={messaggio?.errore ? messaggio.testo : undefined}
+            onChangeText={impostaEmail}
+            onSubmitEditing={invia}
+            value={email}
+          />
+          <PulsantePrincipale
+            etichetta={invio ? 'Invio in corso…' : 'Invia invito'}
+            icona="posta"
+            disabilitato={invio || caricamento}
+            onPress={invia}
+          />
+        </>
+      )}
+      {messaggio && !messaggio.errore && (
+        <View accessibilityLiveRegion="polite">
+          <RiquadroInfo>{messaggio.testo}</RiquadroInfo>
+        </View>
+      )}
+      <EtichettaSezione testo="Inviti inviati" />
+      {caricamento && <Text accessibilityLiveRegion="polite" style={{ color: tema.testoDebole }}>Caricamento…</Text>}
+      {erroreElenco && (
+        <>
+          <MessaggioErrore testo={erroreElenco} />
+          <PulsanteSecondario etichetta="Riprova" tono="blu" onPress={ricarica} />
+        </>
+      )}
+      {!caricamento && inviti?.length === 0 && (
+        <Text style={{ color: tema.testoDebole }}>Nessun invito inviato.</Text>
+      )}
+      {inviti && inviti.length > 0 && (
+        <View style={[stili.elenco, { backgroundColor: tema.superficie, borderColor: tema.bordo }]}>
+          {inviti.map((invito, indice) => (
+            <View
+              key={invito.id}
+              style={[stili.riga, indice > 0 && { borderTopWidth: 1, borderTopColor: tema.bordo }]}>
+              <Avatar testo={inizialeDi(invito.email)} />
+              <Text numberOfLines={1} style={[stili.email, { color: tema.testoForte }]}>{invito.email}</Text>
+              <Pillola testo={etichette[invito.stato] ?? invito.stato} tono={toni[invito.stato] ?? 'grigio'} />
+            </View>
+          ))}
+        </View>
+      )}
+    </Schermata>
   );
 }
 
 const stili = StyleSheet.create({
-  schermata: { flex: 1, backgroundColor: '#F4F6F9' },
-  contenuto: { width: '100%', maxWidth: 600, alignSelf: 'center', padding: 20, gap: 16 },
-  titolo: { color: '#2E323B', fontSize: 24, fontWeight: '800' },
-  sottotitolo: { color: '#2E323B', fontSize: 18, fontWeight: '700' },
-  scheda: { backgroundColor: '#FFFFFF', borderColor: '#DCE1E8', borderWidth: 1, borderRadius: 14, gap: 8, padding: 16 },
-  etichetta: { color: '#2E323B', fontWeight: '600' },
-  dettaglio: { color: '#5A6270' },
-  input: { borderWidth: 1, borderColor: '#DCE1E8', borderRadius: 12, padding: 12, minHeight: 48, color: '#2E323B' },
-  pulsante: { minHeight: 48, justifyContent: 'center', alignItems: 'center', backgroundColor: '#1F5F99', borderRadius: 12 },
-  disabilitato: { opacity: 0.6 },
-  testoPulsante: { color: '#FFFFFF', fontWeight: '700' },
-  riprova: { minHeight: 44, justifyContent: 'center' },
-  testoLink: { color: '#1F5F99', textDecorationLine: 'underline', fontWeight: '700' },
-  errore: { color: '#B3261E' },
+  elenco: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 16 },
+  riga: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingVertical: 8 },
+  email: { flex: 1, ...Tipografia.corpo, fontWeight: '600' },
 });

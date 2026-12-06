@@ -94,6 +94,12 @@ export const stili = StyleSheet.create({
   stemma: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   stemmaCasa: { backgroundColor: C.primary },
   sigla: { color: C.textOnAction, fontSize: 11, fontWeight: '700' },
+  // coppia di stemmi sovrapposti nelle righe delle partite
+  stemmi: { flexDirection: 'row' },
+  stemmaRiga: { width: 30, height: 30, borderRadius: 15 },
+  siglaRiga: { fontSize: 9 },
+  stemmaRigaOspite: { backgroundColor: C.accento, marginLeft: -8 },
+  siglaRigaOspite: { color: C.accentoSuAccento },
 });
 
 export const stiliSchede = StyleSheet.create({

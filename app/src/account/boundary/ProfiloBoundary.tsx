@@ -1,14 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text } from 'react-native';
 
 import { AutenticazioneControl } from '@/account/control/AutenticazioneControl';
 import { GestioneProfiloControl } from '@/account/control/GestioneProfiloControl';
 import type { Profilo } from '@/account/dao/profiloDao';
-
-import { stili } from './formLogin.stili';
+import { CampoTesto, MessaggioErrore, PulsantePrincipale, PulsanteSecondario, RiquadroInfo, Schermata } from '@/components/ui';
+import { useTheme } from '@/hooks/use-theme';
 
 export default function ProfiloBoundary() {
+  const tema = useTheme();
   const inCorso = useRef(false);
   const [operazione, impostaOperazione] = useState<'salva' | 'esci'>();
   const [profilo, impostaProfilo] = useState<Profilo>();
@@ -102,83 +102,55 @@ export default function ProfiloBoundary() {
   ] as const;
 
   return (
-    <SafeAreaView style={stili.schermata}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[stili.contenuto, stiliProfilo.contenuto]}>
-        <Text accessibilityRole="header" style={stili.titolo}>Profilo</Text>
-        {caricamento && <Text accessibilityLiveRegion="polite">Caricamento del profilo…</Text>}
+    <Schermata titolo="Profilo" sottotitolo="Modifica le informazioni del tuo account">
+      {caricamento && <Text accessibilityLiveRegion="polite" style={{ color: tema.testoDebole }}>Caricamento del profilo…</Text>}
 
-        {profilo && !caricamento && campi.map((campo) => (
-          <View key={campo.nome} style={stili.campo}>
-            <Text style={stili.etichetta}>{campo.nome}</Text>
-            <TextInput
-              accessibilityLabel={campo.nome}
-              autoComplete={campo.autocomplete}
-              autoCapitalize="none"
-              autoCorrect={false}
-              editable={!occupato}
-              keyboardType={campo.autocomplete === 'email' ? 'email-address' : 'default'}
-              secureTextEntry={campo.autocomplete === 'new-password'}
-              style={stili.input}
-              value={campo.valore}
-              onChangeText={campo.aggiorna}
-            />
-          </View>
-        ))}
-        {profilo?.emailInAttesa && (
-          <Text accessibilityLiveRegion="polite" style={stili.sottotitolo}>
-            Email in attesa di conferma: {profilo.emailInAttesa}
+      {profilo && !caricamento && campi.map((campo) => (
+        <CampoTesto
+          key={campo.nome}
+          etichetta={campo.nome}
+          autoComplete={campo.autocomplete}
+          autoCapitalize="none"
+          autoCorrect={false}
+          editable={!occupato}
+          keyboardType={campo.autocomplete === 'email' ? 'email-address' : 'default'}
+          secureTextEntry={campo.autocomplete === 'new-password'}
+          value={campo.valore}
+          onChangeText={campo.aggiorna}
+        />
+      ))}
+      {profilo?.emailInAttesa && (
+        <RiquadroInfo>Email in attesa di conferma: {profilo.emailInAttesa}</RiquadroInfo>
+      )}
+      {errore && <MessaggioErrore testo={errore} />}
+      {avviso && <RiquadroInfo>{avviso}</RiquadroInfo>}
+
+      {profilo && !caricamento && !conferma && (
+        <PulsantePrincipale
+          etichetta={operazione === 'salva' ? 'Salvataggio…' : 'Salva modifiche'}
+          disabilitato={occupato}
+          onPress={() => impostaConferma(true)}
+        />
+      )}
+      {conferma && (
+        <>
+          <Text style={{ color: tema.testoForte, fontWeight: '600', fontSize: 14 }}>
+            Confermi le modifiche al profilo?
           </Text>
-        )}
-        {errore && <Text accessibilityRole="alert" style={stili.testoErrore}>{errore}</Text>}
-        {avviso && <Text accessibilityLiveRegion="polite" style={stili.sottotitolo}>{avviso}</Text>}
+          <PulsantePrincipale etichetta="Conferma modifiche" onPress={salva} />
+          <PulsanteSecondario etichetta="Annulla" onPress={() => impostaConferma(false)} />
+        </>
+      )}
+      {!profilo && !caricamento && (
+        <PulsanteSecondario etichetta="Ricarica profilo" disabilitato={occupato} onPress={ricarica} />
+      )}
 
-        {profilo && !caricamento && !conferma && (
-          <Pressable
-            accessibilityRole="button"
-            disabled={occupato}
-            onPress={() => impostaConferma(true)}
-            style={stili.pulsante}>
-            <Text style={stili.testoPulsante}>{operazione === 'salva' ? 'Salvataggio…' : 'Salva modifiche'}</Text>
-          </Pressable>
-        )}
-        {conferma && (
-          <View style={stili.modulo}>
-            <Text style={stili.etichetta}>Confermi le modifiche al profilo?</Text>
-            <Pressable accessibilityRole="button" onPress={salva} style={stili.pulsante}>
-              <Text style={stili.testoPulsante}>Conferma modifiche</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => impostaConferma(false)} style={stiliProfilo.secondario}>
-              <Text style={stili.link}>Annulla</Text>
-            </Pressable>
-          </View>
-        )}
-        {!profilo && !caricamento && (
-          <Pressable accessibilityRole="button" disabled={occupato} onPress={ricarica} style={stiliProfilo.secondario}>
-            <Text style={stili.link}>Ricarica profilo</Text>
-          </Pressable>
-        )}
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ busy: operazione === 'esci', disabled: occupato }}
-          disabled={occupato}
-          onPress={esci}
-          style={stiliProfilo.secondario}>
-          <Text style={stili.link}>{operazione === 'esci' ? 'Uscita in corso…' : 'Logout'}</Text>
-        </Pressable>
-      </ScrollView>
-    </SafeAreaView>
+      <PulsanteSecondario
+        icona="esci"
+        etichetta={operazione === 'esci' ? 'Uscita in corso…' : 'Logout'}
+        disabilitato={occupato}
+        onPress={esci}
+      />
+    </Schermata>
   );
 }
-
-const stiliProfilo = StyleSheet.create({
-  contenuto: {
-    gap: 16,
-    paddingTop: Platform.OS === 'web' ? 84 : 16,
-  },
-  secondario: {
-    minHeight: 44,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});

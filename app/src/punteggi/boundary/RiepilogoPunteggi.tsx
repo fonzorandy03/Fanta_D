@@ -1,10 +1,12 @@
 // Riepilogo dei punteggi calcolati, scheda per scheda (UC-FD-07, passo 6),
 // con il comando "Pubblica" (passo 7).
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+
+import { Avatar, inizialeDi, PulsantePrincipale, RiquadroInfo } from '@/components/ui';
 
 import type { Riepilogo, SchedaCalcolata } from '@/punteggi/dao/calcoloDao';
 import { formattaPunti } from '@/punteggi/validazione/calcoloGiornata';
-import { stili } from '@/schede/boundary/selezionePartite.stili';
+import { stili } from '@/schede/boundary/schede.stili';
 
 import { stiliCalcolo } from './calcoloGiornata.stili';
 
@@ -48,6 +50,7 @@ function RigaPunteggio({ scheda, prima }: { scheda: SchedaCalcolata; prima: bool
       accessible
       accessibilityLabel={`${partecipante}, ${partita}, ${risultato}, ${pronostico}, ${parti}, totale ${totale}`}
       style={[stiliCalcolo.scheda, !prima && stili.rigaSeparata]}>
+      <Avatar testo={inizialeDi(scheda.partecipante)} dimensione={32} />
       <View style={stili.titoli}>
         <Text style={stili.squadre}>{partecipante}</Text>
         <Text style={stili.testoSecondario}>{partita}</Text>
@@ -64,29 +67,21 @@ function RigaPunteggio({ scheda, prima }: { scheda: SchedaCalcolata; prima: bool
 function Pubblicazione({ invio, errore, onPubblica }: PropPubblicazione) {
   return (
     <View style={stiliCalcolo.pubblicazione}>
-      <Text style={stiliCalcolo.nota}>
+      <RiquadroInfo>
         Con la pubblicazione i punteggi diventano visibili a tutti, la classifica si aggiorna e
         la giornata non si può più ricalcolare.
-      </Text>
+      </RiquadroInfo>
       {errore && (
         <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={stili.errore}>
           {errore}
         </Text>
       )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Pubblica"
-        aria-busy={invio}
-        aria-disabled={invio}
-        disabled={invio}
+      <PulsantePrincipale
+        etichetta="Pubblica"
+        icona="spunta"
+        caricamento={invio}
         onPress={onPubblica}
-        style={({ pressed }) => [stili.pulsante, pressed && stili.pulsantePremuto]}>
-        {invio ? (
-          <ActivityIndicator color={stili.testoPulsante.color} />
-        ) : (
-          <Text style={stili.testoPulsante}>Pubblica</Text>
-        )}
-      </Pressable>
+      />
     </View>
   );
 }

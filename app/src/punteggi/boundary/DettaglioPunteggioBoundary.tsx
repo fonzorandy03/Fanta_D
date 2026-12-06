@@ -21,7 +21,7 @@ import {
   segnoDeiPunti,
   sottotitoloDettaglio,
 } from '@/punteggi/validazione/dettaglioPunteggio';
-import { stili } from '@/schede/boundary/selezionePartite.stili';
+import { stili } from '@/schede/boundary/schede.stili';
 
 import { stiliDettaglio } from './dettaglioPunteggio.stili';
 

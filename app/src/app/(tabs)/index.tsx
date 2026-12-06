@@ -1,1 +1,1 @@
-export { default } from '@/leghe/boundary/ElencoLegheBoundary';
+export { default } from '@/leghe/boundary/HomeBoundary';
