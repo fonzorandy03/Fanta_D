@@ -42,3 +42,16 @@ npm run lint
 npm run typecheck
 npm test
 ```
+
+### Collaudo del recupero credenziali
+
+Nel progetto Supabase di test, aggiungi il redirect che apre la route
+`/nuova-password` alla lista **Redirect URLs** di Auth. Per una build nativa
+è `fantad://nuova-password`; sul web è l’origine dell’app seguita da
+`/nuova-password`. Se il client aggiunge il parametro `sb_flow_id`, la regola
+di redirect deve consentire la stessa route con quel parametro.
+
+Parti da **Hai smarrito le credenziali?**, richiedi il link con un account di test
+e aprilo nello stesso browser o nella stessa installazione dell’app che ha
+inviato la richiesta. Il codice PKCE usa la verifica conservata su quel
+dispositivo. Dopo il salvataggio, accedi con la nuova password.

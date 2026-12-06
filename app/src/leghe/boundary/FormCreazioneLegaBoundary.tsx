@@ -1,5 +1,4 @@
-// Modulo "Crea nuova lega" (mockup FD-MU-7), solo la parte del nome.
-import { FunctionsHttpError } from '@supabase/supabase-js';
+// Modulo "Crea nuova lega" (mockup FD-MU-7): nome, regolamento e girone.
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
@@ -17,14 +16,19 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { SelettoreGirone } from '@/leghe/boundary/SelettoreGirone';
+import { SezioneRegolamento } from '@/leghe/boundary/SezioneRegolamento';
+import { CreazioneLegaControl, MESSAGGIO_SALVATAGGIO } from '@/leghe/control/CreazioneLegaControl';
 import { validaNomeLega } from '@/leghe/validazione/nomeLega';
-
-const MESSAGGIO_SALVATAGGIO = 'Salvataggio non riuscito. Riprova più tardi.';
-
-type ErroreCampo = { campo: string; messaggio: string };
+import { REGOLAMENTO_PREDEFINITO, type ErroriRegolamento } from '@/leghe/validazione/regolamento';
 
 function tornaAllaHome() {
   router.replace('/');
+}
+
+// UC-FD-01 passo 6: la pagina della nuova lega prende il posto del modulo
+function apriLega(idLega: string) {
+  router.replace({ pathname: '/lega/[idLega]', params: { idLega } });
 }
 
 // UC-FD-01 5.a1 e 5.a2: messaggio di errore, poi la home
@@ -40,16 +44,13 @@ function segnalaSalvataggioNonRiuscito() {
   });
 }
 
-async function leggiErroriCampi(errore: unknown): Promise<ErroreCampo[] | undefined> {
-  if (!(errore instanceof FunctionsHttpError) || errore.context.status !== 400) return undefined;
-  const corpo = await errore.context.json().catch(() => null);
-  return Array.isArray(corpo?.errori) && corpo.errori.length > 0 ? corpo.errori : undefined;
-}
-
 export default function FormCreazioneLegaBoundary() {
   const [nomeLega, impostaNomeLega] = useState('');
   const [erroreNome, impostaErroreNome] = useState<string>();
   const [altroErrore, impostaAltroErrore] = useState<string>();
+  const [regolamento, impostaRegolamento] = useState(REGOLAMENTO_PREDEFINITO);
+  const [erroriRegolamento, impostaErroriRegolamento] = useState<ErroriRegolamento>({});
+  const [gironeId, impostaGironeId] = useState<number>();
   const [invio, impostaInvio] = useState(false);
   const invioInCorso = useRef(false);
 
@@ -59,6 +60,7 @@ export default function FormCreazioneLegaBoundary() {
     Keyboard.dismiss();
     impostaErroreNome(undefined);
     impostaAltroErrore(undefined);
+    impostaErroriRegolamento({});
 
     const validazione = validaNomeLega(nomeLega);
     if (!validazione.ok) {
@@ -69,23 +71,23 @@ export default function FormCreazioneLegaBoundary() {
     invioInCorso.current = true;
     impostaInvio(true);
     try {
-      const { supabase } = await import('@/lib/supabase');
-      const { error } = await supabase.functions.invoke('leghe', {
-        body: { nomeLega: validazione.nome },
-      });
+      const esito = await CreazioneLegaControl.creaLega(validazione.nome, gironeId, regolamento);
 
-      if (!error) {
-        tornaAllaHome();
+      if (esito.ok) {
+        apriLega(esito.id);
         return;
       }
-
-      const errori = await leggiErroriCampi(error);
-      if (!errori) {
+      if (esito.generale) {
         segnalaSalvataggioNonRiuscito();
         return;
       }
-      impostaErroreNome(errori.find((e) => e.campo === 'nomeLega')?.messaggio);
-      impostaAltroErrore(errori.find((e) => e.campo !== 'nomeLega')?.messaggio);
+      impostaErroreNome(esito.nome);
+      impostaAltroErrore(esito.girone);
+      impostaErroriRegolamento({
+        bonusGol: esito.bonusGol,
+        malusAmmonizione: esito.malusAmmonizione,
+        bonusPronosticoEsatto: esito.bonusPronosticoEsatto,
+      });
     } catch {
       segnalaSalvataggioNonRiuscito();
     } finally {
@@ -139,6 +141,26 @@ export default function FormCreazioneLegaBoundary() {
             )}
           </View>
 
+          <SezioneRegolamento
+            regolamento={regolamento}
+            errori={erroriRegolamento}
+            disabilitato={invio}
+            onCambia={(nuovo) => {
+              impostaRegolamento(nuovo);
+              impostaErroriRegolamento({});
+            }}
+          />
+
+          <SelettoreGirone
+            gironeId={gironeId}
+            errore={altroErrore}
+            disabilitato={invio}
+            onSeleziona={(id) => {
+              impostaGironeId(id);
+              impostaAltroErrore(undefined);
+            }}
+          />
+
           <View style={stili.avviso}>
             <Text style={stili.testoAvviso}>
               Creando la lega ne diventerai il Presidente di Lega e potrai invitare altri utenti.
@@ -146,11 +168,6 @@ export default function FormCreazioneLegaBoundary() {
           </View>
 
           <View style={stili.piede}>
-            {altroErrore && (
-              <Text accessibilityRole="alert" style={stili.testoErrore}>
-                {altroErrore}
-              </Text>
-            )}
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ disabled: invio, busy: invio }}
