@@ -38,6 +38,7 @@ it('legge le schede dell’utente con la funzione del database', async () => {
       {
         numero: 2,
         inizio: '2026-12-11T14:00:00Z',
+        pubblicata: false,
         schede: [
           {
             id: 'scheda-1',
@@ -53,6 +54,39 @@ it('legge le schede dell’utente con la funzione del database', async () => {
     ],
   });
   expect(rpc).toHaveBeenCalledWith('mie_schede', { p_lega_id: 'lega-1' });
+});
+
+it('per le giornate pubblicate riporta il punteggio di ogni scheda', async () => {
+  rpc.mockResolvedValue({
+    data: {
+      lega: 'Lega Demo',
+      giornate: [
+        {
+          numero: 1,
+          inizio: '2026-12-04T14:00:00Z',
+          pubblicata: true,
+          schede: [
+            {
+              id: 'scheda-2',
+              squadra_casa: 'A',
+              squadra_ospite: 'B',
+              data_ora: '2026-12-04T14:00:00Z',
+              stato: 'chiusa',
+              gol_casa: null,
+              gol_ospite: null,
+              punteggio: 10.5,
+            },
+          ],
+        },
+      ],
+    },
+    error: null,
+  });
+
+  const { giornate } = await leggiMieSchede('lega-1');
+
+  expect(giornate[0].pubblicata).toBe(true);
+  expect(giornate[0].schede[0].punteggio).toBe(10.5);
 });
 
 it('legge il dettaglio di una scheda', async () => {
