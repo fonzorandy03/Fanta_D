@@ -107,7 +107,8 @@ export default function SceltaSquadraBoundary({ origine, onIndietro, onSalvata }
                 scelta={squadra.id === squadraId}
                 disabilitata={invio}
                 onPress={() => {
-                  impostaSquadraId(squadra.id);
+                  // US_FD_13: un secondo tocco deseleziona (4.a1 anche con una squadra salvata)
+                  impostaSquadraId((attuale) => (attuale === squadra.id ? undefined : squadra.id));
                   impostaErrore(undefined);
                 }}
               />
