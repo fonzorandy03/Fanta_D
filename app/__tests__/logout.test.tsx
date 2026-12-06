@@ -28,7 +28,7 @@ jest.mock('@/components/app-tabs', () => ({
     return (
       <>
         <Testo>Leghe</Testo>
-        <Pressable accessibilityRole="button" onPress={() => impostaLega(7)}>
+        <Pressable accessibilityRole="button" onPress={() => impostaLega('lega-7')}>
           <Testo>Seleziona lega</Testo>
         </Pressable>
         <Testo>{idLega === null ? 'Nessuna lega selezionata' : 'Lega selezionata'}</Testo>
