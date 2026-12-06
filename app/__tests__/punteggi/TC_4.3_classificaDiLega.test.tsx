@@ -25,9 +25,9 @@ function dopoLaDodicesima(io: string, presidente: boolean): ClassificaDiLega {
     dataAggiornamento: '2026-11-30T17:00:00+00:00',
     presidente,
     righe: [
-      { posizione: 1, partecipante: 'luca_bianchi', nomeSquadra: null, puntiTotali: 168.5, sonoIo: io === 'luca_bianchi' },
-      { posizione: 2, partecipante: 'anna.verdi', nomeSquadra: null, puntiTotali: 161, sonoIo: io === 'anna.verdi' },
-      { posizione: 3, partecipante: 'mario.rossi92', nomeSquadra: null, puntiTotali: 154.5, sonoIo: io === 'mario.rossi92' },
+      { posizione: 1, utenteId: 'id-luca_bianchi', partecipante: 'luca_bianchi', nomeSquadra: null, puntiTotali: 168.5, sonoIo: io === 'luca_bianchi' },
+      { posizione: 2, utenteId: 'id-anna.verdi', partecipante: 'anna.verdi', nomeSquadra: null, puntiTotali: 161, sonoIo: io === 'anna.verdi' },
+      { posizione: 3, utenteId: 'id-mario.rossi92', partecipante: 'mario.rossi92', nomeSquadra: null, puntiTotali: 154.5, sonoIo: io === 'mario.rossi92' },
     ],
   };
 }
@@ -39,9 +39,9 @@ const DOPO_LA_TREDICESIMA: ClassificaDiLega = {
   dataAggiornamento: '2026-12-06T17:00:00+00:00',
   presidente: false,
   righe: [
-    { posizione: 1, partecipante: 'anna.verdi', nomeSquadra: null, puntiTotali: 176, sonoIo: false },
-    { posizione: 2, partecipante: 'luca_bianchi', nomeSquadra: null, puntiTotali: 172.5, sonoIo: true },
-    { posizione: 3, partecipante: 'mario.rossi92', nomeSquadra: null, puntiTotali: 162.5, sonoIo: false },
+    { posizione: 1, utenteId: 'id-anna.verdi', partecipante: 'anna.verdi', nomeSquadra: null, puntiTotali: 176, sonoIo: false },
+    { posizione: 2, utenteId: 'id-luca_bianchi', partecipante: 'luca_bianchi', nomeSquadra: null, puntiTotali: 172.5, sonoIo: true },
+    { posizione: 3, utenteId: 'id-mario.rossi92', partecipante: 'mario.rossi92', nomeSquadra: null, puntiTotali: 162.5, sonoIo: false },
   ],
 };
 

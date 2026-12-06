@@ -43,11 +43,13 @@ select throws_ok(
   $$insert into public.partecipazione (utente_id, lega_id, ruolo) values ('33333333-3333-3333-3333-333333333333', 'aaaaaaaa-0000-0000-0000-000000000001', 'presidente')$$,
   '42501', null, 'il Presidente NON aggiunge un secondo Presidente');
 
-select lives_ok($$update public.partecipazione set punteggio_totale = 12.5 where utente_id = '22222222-2222-2222-2222-222222222222'$$,
-  'il Presidente assegna i punti');
+-- i punti si cambiano solo con modifica_punti (US_FD_27, test 18): l'update
+-- diretto della colonna non è più permesso, nemmeno al Presidente
+select throws_ok($$update public.partecipazione set punteggio_totale = 12.5 where utente_id = '22222222-2222-2222-2222-222222222222'$$,
+  '42501', null, 'il Presidente NON assegna i punti con un update diretto');
 
 select throws_ok($$update public.partecipazione set punteggio_totale = 12.3 where utente_id = '22222222-2222-2222-2222-222222222222'$$,
-  '23514', null, 'NON si assegnano punti che non sono multipli di 0,5');
+  '42501', null, 'NON si assegnano punti con un update diretto, nemmeno non multipli di 0,5');
 
 select lives_ok($$delete from public.partecipazione where ruolo = 'presidente'$$,
   'la rimozione del Presidente non tocca righe (vedi sotto)');
@@ -55,12 +57,17 @@ select lives_ok($$delete from public.partecipazione where ruolo = 'presidente'$$
 select is((select count(*) from public.partecipazione where ruolo = 'presidente'), 1::bigint,
   'il Presidente NON rimuove sé stesso');
 
+-- il dato si prepara come proprietario: i punti di test_allenatore sono 12,5
+reset role;
+update public.partecipazione set punteggio_totale = 12.5
+where utente_id = '22222222-2222-2222-2222-222222222222';
+
 -- come il fanta-allenatore
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "22222222-2222-2222-2222-222222222222"}';
 
 select throws_ok($$update public.partecipazione set punteggio_totale = 999 where utente_id = '22222222-2222-2222-2222-222222222222'$$,
-  'P0001', 'Solo il Presidente di Lega può modificare i punti', 'il fanta-allenatore NON si dà i punti da solo');
+  '42501', null, 'il fanta-allenatore NON si dà i punti da solo');
 
 select lives_ok($$update public.partecipazione set nome_squadra = 'Lupi FC' where utente_id = '22222222-2222-2222-2222-222222222222'$$,
   'il fanta-allenatore cambia il nome della sua squadra');

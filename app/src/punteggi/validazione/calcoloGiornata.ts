@@ -54,7 +54,7 @@ export function messaggioErrorePubblicazione(errore: unknown): string {
     : MESSAGGI.pubblicazioneNonRiuscita;
 }
 
-function messaggioDelServer(errore: unknown): string | undefined {
+export function messaggioDelServer(errore: unknown): string | undefined {
   return errore && typeof errore === 'object' && 'message' in errore && typeof errore.message === 'string'
     ? errore.message
     : undefined;

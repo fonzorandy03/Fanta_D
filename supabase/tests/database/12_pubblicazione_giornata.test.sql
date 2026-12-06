@@ -170,8 +170,10 @@ select is(
    where giornata_id = 'a5cccccc-0000-0000-0000-000000000013'),
   0::bigint, 'prima della pubblicazione il fanta-allenatore NON vede le schede calcolate');
 
--- correzione manuale del Presidente (UC-FD-08): beppe da 50 a 52
-set local request.jwt.claims = '{"sub": "a5111111-1111-1111-1111-111111111111"}';
+-- una correzione manuale di beppe da 50 a 52 (UC-FD-08, test 18): qui il
+-- dato si prepara come proprietario, senza toccare la data della classifica
+reset role;
+set local request.jwt.claims = '{}';
 update public.partecipazione set punteggio_totale = 52
 where id = 'a5bbbbbb-0000-0000-0000-000000000004';
 

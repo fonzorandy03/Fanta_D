@@ -1,4 +1,13 @@
-import { ActivityIndicator, Modal, Pressable, StyleSheet, View } from 'react-native';
+import type { ReactNode } from 'react';
+import {
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  Pressable,
+  StyleSheet,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ThemedText } from '@/components/themed-text';
@@ -15,6 +24,8 @@ export type FoglioConfermaProps = {
   pericoloso?: boolean;
   caricamento?: boolean;
   errore?: string;
+  /** Contenuto in più tra il testo e l'errore, per esempio un campo da compilare. */
+  children?: ReactNode;
 };
 
 export function FoglioConferma({
@@ -27,6 +38,7 @@ export function FoglioConferma({
   pericoloso = false,
   caricamento = false,
   errore,
+  children,
 }: FoglioConfermaProps) {
   const tema = useTheme();
   const areeSicure = useSafeAreaInsets();
@@ -38,7 +50,10 @@ export function FoglioConferma({
       onRequestClose={onAnnulla}
       transparent
       visible={visibile}>
-      <View accessibilityViewIsModal style={stili.contenitore}>
+      <KeyboardAvoidingView
+        accessibilityViewIsModal
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        style={stili.contenitore}>
         <Pressable
           accessibilityLabel="Chiudi finestra di conferma"
           accessibilityRole="button"
@@ -54,6 +69,7 @@ export function FoglioConferma({
             {titolo}
           </ThemedText>
           <ThemedText style={{ color: tema.textSecondary }}>{testo}</ThemedText>
+          {children}
           {errore && <ThemedText accessibilityRole="alert" style={{ color: tema.danger }}>{errore}</ThemedText>}
           <View style={stili.azioni}>
             <Pressable
@@ -83,7 +99,7 @@ export function FoglioConferma({
             </Pressable>
           </View>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

@@ -6,6 +6,11 @@ import { leggiClassifica, type ClassificaDiLega } from '@/punteggi/dao/classific
 import { MESSAGGI_CLASSIFICA } from '@/punteggi/validazione/classifica';
 
 jest.mock('@/punteggi/dao/classificaDao', () => ({ leggiClassifica: jest.fn() }));
+jest.mock('react-native-safe-area-context', () => ({
+  ...jest.requireActual('react-native-safe-area-context/jest/mock').default,
+  // fisso: resetAllMocks toglierebbe l'implementazione al mock di libreria
+  useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
+}));
 jest.mock('expo-router', () => ({
   useRouter: () => ({ canGoBack: () => false, back: jest.fn(), replace: jest.fn() }),
 }));
@@ -14,6 +19,7 @@ const leggi = jest.mocked(leggiClassifica);
 
 const riga = (posizione: number, partecipante: string, puntiTotali: number, sonoIo = false) => ({
   posizione,
+  utenteId: `id-${partecipante}`,
   partecipante,
   nomeSquadra: null,
   puntiTotali,
@@ -142,13 +148,16 @@ it('se l’aggiornamento non riesce restano i dati di prima con l’errore', asy
   expect(screen.getByLabelText('1°, presidente_demo, 7,5 punti')).toBeTruthy();
 });
 
-it('al Presidente la matita è disattivata finché la modifica manuale non c’è', async () => {
+it('al Presidente la matita è attiva e apre il form di modifica dei punti', async () => {
   leggi.mockResolvedValue({ ...DEMO, presidente: true });
   await apri();
 
-  expect(
-    await screen.findByRole('button', { name: 'Modifica i punti di presidente_demo', disabled: true }),
-  ).toBeTruthy();
+  await fireEvent.press(
+    await screen.findByRole('button', { name: 'Modifica i punti di presidente_demo', disabled: false }),
+  );
+
+  expect(screen.getByText('Modifica manuale dei punti')).toBeTruthy();
+  expect(screen.getByLabelText('Punteggio totale').props.value).toBe('7,5');
   expect(screen.getByText(MESSAGGI_CLASSIFICA.notaPresidente)).toBeTruthy();
 });
 
