@@ -4,20 +4,25 @@ export type InvitoInviato = {
   stato: string;
 };
 
-export async function inviaInvitoEmail(idLega: string, email: string): Promise<string> {
-  const { supabase } = await import('@/lib/supabase');
-  const { data, error } = await supabase.functions.invoke<{
-    idInvito?: string;
-    codice?: string;
-  }>('leghe', { body: { idLega, email } });
+// Codici di errore di invia_invito_email (migrazione invio_invito_da_database).
+const codiciInvio = new Map([
+  ['P2020', 'email_non_valida'],
+  ['P2021', 'presidente_richiesto'],
+  ['P2022', 'destinatario_assente'],
+  ['P2023', 'invito_duplicato'],
+  ['42501', 'sessione_richiesta'],
+]);
 
-  if (error) {
-    const risposta = 'context' in error ? error.context as Response | undefined : undefined;
-    const esito = await risposta?.json().catch(() => undefined) as { codice?: string } | undefined;
-    throw new Error(esito?.codice ?? 'invio_fallito');
-  }
-  if (!data?.idInvito) throw new Error(data?.codice ?? 'invio_fallito');
-  return data.idInvito;
+export async function inviaInvitoEmail(idLega: string, email: string): Promise<string> {
+  // require e non import(): Jest non esegue import(), come negli altri DAO
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { supabase } = require('@/lib/supabase') as typeof import('@/lib/supabase');
+  const { data, error } = await supabase.rpc('invia_invito_email', { p_lega_id: idLega, p_email: email });
+  if (error) throw new Error(codiciInvio.get(error.code ?? '') ?? 'invio_fallito');
+
+  const esito = data as { id_invito?: string; codice?: string } | null;
+  if (!esito?.id_invito) throw new Error(esito?.codice ?? 'invio_fallito');
+  return esito.id_invito;
 }
 
 export async function leggiInviti(idLega: string): Promise<InvitoInviato[]> {
