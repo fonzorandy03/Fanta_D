@@ -11,6 +11,7 @@ const ICONE = {
   profilo: { ios: 'person', android: 'person', web: 'person' },
   indietro: { ios: 'chevron.left', android: 'chevron_left', web: 'chevron_left' },
   avanti: { ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' },
+  campanella: { ios: 'bell', android: 'notifications', web: 'notifications' },
   posta: { ios: 'envelope', android: 'mail', web: 'mail' },
   persone: { ios: 'person.2', android: 'group', web: 'group' },
   calendario: { ios: 'calendar', android: 'calendar_month', web: 'calendar_month' },

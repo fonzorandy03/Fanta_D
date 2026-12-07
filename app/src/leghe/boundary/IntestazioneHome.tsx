@@ -2,18 +2,18 @@
 // con il pallone, prossima partita in casa della squadra del cuore e posizione
 // in classifica. La sfumatura è quella di Intestazione (components/ui).
 // La prossima partita viene dal calendario delle partite casalinghe (US_FD_09).
-import { SymbolView } from 'expo-symbols';
 import { Link } from 'expo-router';
 import { ActivityIndicator, Image, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/hooks/use-theme';
+import { CampanellaNotifiche } from '@/notifiche/boundary/CampanellaNotifiche';
 import type { CalendarioCasalingo } from '@/dati-sportivi/boundary/useCalendarioCasalingo';
 import type { Sezione } from '@/leghe/control/DashboardHomeControl';
 import { MESSAGGI_HOME } from '@/leghe/validazione/dashboardHome';
 
 import { etichettaProssimaPartita, formattaPosizione } from './formattazioneHome';
-import { BIANCO_VELATO, LINEA_INTESTAZIONE, stiliHome as stili } from './home.stili';
+import { LINEA_INTESTAZIONE, stiliHome as stili } from './home.stili';
 
 type Proprieta = {
   nomeUtente?: string;
@@ -42,19 +42,7 @@ export function IntestazioneHome({ nomeUtente, calendario, posizione, onRiprova 
             source={require('../../../assets/images/logo-fantad-bianco.png')}
             style={immagini.logo}
           />
-          {/* le notifiche non hanno ancora una schermata: la campanella non si preme */}
-          <View
-            accessible={false}
-            importantForAccessibility="no-hide-descendants"
-            style={[stili.campanella, { backgroundColor: BIANCO_VELATO }]}>
-            <SymbolView
-              name={{ ios: 'bell', android: 'notifications', web: 'notifications' }}
-              tintColor={tema.testoSuIntestazione}
-              size={20}
-              weight="medium"
-              accessible={false}
-            />
-          </View>
+          <CampanellaNotifiche />
         </View>
 
         <View style={stili.rigaTitolo}>

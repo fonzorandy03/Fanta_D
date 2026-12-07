@@ -147,6 +147,7 @@ export default function ProfiloBoundary() {
         <PulsanteSecondario etichetta="Ricarica profilo" disabilitato={occupato} onPress={ricarica} />
       )}
 
+      <PulsanteSecondario etichetta="Segnala un problema" href="/segnalazione" icona="avviso" tono="blu" />
       <PulsanteSecondario
         icona="esci"
         etichetta={operazione === 'esci' ? 'Uscita in corso…' : 'Logout'}

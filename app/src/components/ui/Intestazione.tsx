@@ -7,6 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Raggi, Tipografia } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { CampanellaNotifiche } from '@/notifiche/boundary/CampanellaNotifiche';
 
 import { Icona } from './Icona';
 
@@ -16,11 +17,12 @@ type Proprieta = {
   /** Riga piccola sopra il titolo, per esempio il saluto della Home. */
   soprattitolo?: string;
   onIndietro?: () => void;
+  notifiche?: boolean;
   /** Contenuto sotto i titoli, separato da una linea sottile (la partita della Home). */
   children?: ReactNode;
 };
 
-export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro, children }: Proprieta) {
+export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro, notifiche, children }: Proprieta) {
   const tema = useTheme();
   // la Home (che ha il saluto sopra il titolo) ha gli angoli più tondi
   const raggio = soprattitolo ? Raggi.intestazioneHome : Raggi.intestazione;
@@ -55,6 +57,7 @@ export function Intestazione({ titolo, sottotitolo, soprattitolo, onIndietro, ch
             <Text style={[stili.sottotitolo, { color: tema.testoSuIntestazione }]}>{sottotitolo}</Text>
           )}
         </View>
+        {notifiche && <CampanellaNotifiche />}
       </SafeAreaView>
       {children && <View style={stili.sotto}>{children}</View>}
     </View>

@@ -1,7 +1,13 @@
 # Gestione Notifiche
 
-Questa cartella è riservata alla parte di interfaccia del sottosistema descritto nel [SDD](../../../docs/SDD/SDD.docx).
+La campanella della Home apre l’elenco `/notifiche`. Il pallino indica che ci sono
+notifiche non lette. Toccando un messaggio, il destinatario lo segna come letto.
 
-**Ambito previsto.** Consultazione delle notifiche legate a inviti, richieste di adesione, relativi esiti e pubblicazione dei punteggi.
+Inviti, richieste di adesione, esiti e pubblicazione dei punteggi generano
+notifiche dalle relative operazioni del database. Le regole di accesso limitano
+la lettura e l’aggiornamento al destinatario.
 
-**Stato.** La cartella è predisposta per lo sviluppo. Le schermate instradate con Expo Router vanno in [src/app/](../app/). La cartella server corrispondente è [supabase/functions/notifiche/](../../../supabase/functions/notifiche/).
+Per il collaudo, usa account distinti su Supabase di test. Approva una richiesta
+o pubblica una giornata come Presidente e apri le notifiche come destinatario.
+Verifica la presenza del pallino sulla Home, segna i messaggi come letti e torna
+alla Home. Con un utente estraneo, verifica che i messaggi non siano visibili.

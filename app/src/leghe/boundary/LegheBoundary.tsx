@@ -12,6 +12,7 @@ type Proprieta<T> = {
   titolo: string;
   sottotitolo?: string;
   soprattitolo?: string;
+  notifiche?: boolean;
   /** Contenuto dentro l'intestazione, sotto i titoli (la partita in casa della Home). */
   nellIntestazione?: ReactNode;
   idLega?: string;
@@ -29,7 +30,7 @@ export function LegheBoundary<T = LegaUtente>(proprieta: Proprieta<T>) {
   return attiva ? <ContenutoLeghe key={proprieta.idLega} {...proprieta} /> : null;
 }
 
-function ContenutoLeghe<T>({ titolo, sottotitolo, soprattitolo, nellIntestazione, idLega, carica, onIndietro, children }: Proprieta<T>) {
+function ContenutoLeghe<T>({ titolo, sottotitolo, soprattitolo, nellIntestazione, idLega, carica, onIndietro, notifiche, children }: Proprieta<T>) {
   const [tentativo, impostaTentativo] = useState(0);
   const [esito, impostaEsito] = useState<Esito<T>>();
 
@@ -73,6 +74,7 @@ function ContenutoLeghe<T>({ titolo, sottotitolo, soprattitolo, nellIntestazione
       sottotitolo={sottotitolo}
       soprattitolo={soprattitolo}
       onIndietro={onIndietro}
+      notifiche={notifiche}
       nellIntestazione={nellIntestazione}>
       {contenuto()}
     </Schermata>

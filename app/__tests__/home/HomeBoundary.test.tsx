@@ -32,6 +32,9 @@ jest.mock('@/leghe/control/DashboardHomeControl', () => ({
 // il calendario delle partite casalinghe (US_FD_09) ha i suoi test: qui se ne simula lo stato
 jest.mock('@/dati-sportivi/boundary/useCalendarioCasalingo', () => ({ useCalendarioCasalingo: jest.fn() }));
 
+// la campanella delle notifiche (US_FD_39) ha i suoi test: qui non serve
+jest.mock('@/notifiche/boundary/CampanellaNotifiche', () => ({ CampanellaNotifiche: () => null }));
+
 jest.setTimeout(15000);
 
 const LEGA: LegaPartecipata = { id: 'lega-1', nome: 'Lega degli amici', girone: 'Girone H', partecipanti: 5, presidente: true };
