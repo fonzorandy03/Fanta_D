@@ -124,6 +124,7 @@ export default function ProfiloBoundary() {
         <RiquadroInfo>Email in attesa di conferma: {profilo.emailInAttesa}</RiquadroInfo>
       )}
       {profilo && !caricamento && <SquadraCuoreProfilo />}
+      <PulsanteSecondario etichetta="Chat" href="/chat" icona="posta" tono="blu" />
       {errore && <MessaggioErrore testo={errore} />}
       {avviso && <RiquadroInfo>{avviso}</RiquadroInfo>}
 
@@ -147,7 +148,6 @@ export default function ProfiloBoundary() {
         <PulsanteSecondario etichetta="Ricarica profilo" disabilitato={occupato} onPress={ricarica} />
       )}
 
-      <PulsanteSecondario etichetta="Chat" href="/chat" icona="posta" tono="blu" />
       <PulsanteSecondario
         icona="esci"
         etichetta={operazione === 'esci' ? 'Uscita in corso…' : 'Logout'}
