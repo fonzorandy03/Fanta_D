@@ -12,6 +12,7 @@ jest.mock('@/account/dao/accessoDao', () => ({ leggiTipoAccount: jest.fn() }));
 jest.mock('@/account/dao/uscitaDao', () => ({ terminaSessione: jest.fn() }));
 jest.mock('@/lib/supabase', () => ({ supabase: { auth: { onAuthStateChange: jest.fn() } } }));
 jest.mock('expo-router', () => ({
+  Link: ({ children }: { children: import('react').ReactNode }) => children,
   Redirect: ({ href }: { href: string }) => {
     const { Text: Testo } = jest.requireActual('react-native');
     return <Testo>{href}</Testo>;
