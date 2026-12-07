@@ -8,8 +8,8 @@ select plan(12);
 select tables_are('public', array[
   'girone', 'squadra', 'utente', 'calciatore', 'partita', 'prestazione',
   'lega', 'regolamento', 'partecipazione', 'invito', 'giornata_di_lega',
-  'selezione', 'scheda_di_giornata', 'schieramento', 'notifica', 'segnalazione'
-]::name[], 'ci sono esattamente le 16 tabelle dello schema');
+  'selezione', 'scheda_di_giornata', 'schieramento', 'notifica', 'segnalazione', 'conversazione', 'messaggio'
+]::name[], 'ci sono esattamente le 18 tabelle dello schema');
 
 select ok(
   (select bool_and(c.relrowsecurity) from pg_class c join pg_namespace n on n.oid = c.relnamespace
