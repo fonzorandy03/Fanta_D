@@ -14,6 +14,7 @@ type Proprieta = PropsWithChildren<{
   sottotitolo?: string;
   soprattitolo?: string;
   onIndietro?: () => void;
+  notifiche?: boolean;
   /** Contenuto dentro l'intestazione, sotto i titoli. */
   nellIntestazione?: ReactNode;
   /** Pulsante principale, largo, fisso in fondo alla schermata. */
@@ -28,6 +29,7 @@ export function Schermata({
   sottotitolo,
   soprattitolo,
   onIndietro,
+  notifiche,
   nellIntestazione,
   piede,
   refreshControl,
@@ -44,7 +46,8 @@ export function Schermata({
         titolo={titolo}
         sottotitolo={sottotitolo}
         soprattitolo={soprattitolo}
-        onIndietro={onIndietro}>
+        onIndietro={onIndietro}
+        notifiche={notifiche}>
         {nellIntestazione}
       </Intestazione>
       <ScrollView
