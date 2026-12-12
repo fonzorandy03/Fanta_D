@@ -1,4 +1,4 @@
-import { Link, useSitemap, type Href, type SitemapType } from 'expo-router';
+import { Link } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -20,24 +20,12 @@ import { Logo } from '@/components/ui';
 import { stili } from './formLogin.stili';
 
 export default function FormLoginBoundary() {
-  const sitemap = useSitemap();
   const [email, impostaEmail] = useState('');
   const [password, impostaPassword] = useState('');
   const [erroriCampi, impostaErroriCampi] = useState<ErroriAccesso>({});
   const [errore, impostaErrore] = useState<string>();
   const [invio, impostaInvio] = useState(false);
   const invioInCorso = useRef(false);
-
-  function percorsoDisponibile(percorso: string, route: SitemapType | null = sitemap): boolean {
-    if (!route) return false;
-
-    const indirizzo = typeof route.href === 'string'
-      ? route.href.replace(/\/\([^/]+\)(?=\/|$)/g, '')
-      : route.href.pathname;
-
-    return indirizzo === percorso ||
-      route.children.some((figlia) => percorsoDisponibile(percorso, figlia));
-  }
 
   async function accedi() {
     if (invioInCorso.current) return;
@@ -139,11 +127,9 @@ export default function FormLoginBoundary() {
               )}
             </View>
 
-            {percorsoDisponibile('/recupero-credenziali') && (
-              <Link href={'/recupero-credenziali' as Href} style={[stili.link, stili.recupero]}>
-                Hai smarrito le credenziali?
-              </Link>
-            )}
+            <Link href="/recupero-credenziali" style={[stili.link, stili.recupero]}>
+              Hai smarrito le credenziali?
+            </Link>
 
             {errore && (
               <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={stili.testoErrore}>
@@ -165,12 +151,10 @@ export default function FormLoginBoundary() {
             </Pressable>
           </View>
 
-          {percorsoDisponibile('/registrazione') && (
-            <Text style={[stili.sottotitolo, stili.piede]}>
-              Non hai un account?{' '}
-              <Link href={'/registrazione' as Href} style={stili.link}>Registrati</Link>
-            </Text>
-          )}
+          <View style={stili.piede}>
+            <Text style={stili.sottotitolo}>Non hai un account?</Text>
+            <Link href="/registrazione" style={[stili.link, stili.iscrizione]}>Registrati</Link>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

@@ -4,6 +4,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 
 import SceltaSquadraBoundary from '@/account/boundary/SceltaSquadraBoundary';
 import AccessoRoutes from '@/components/accesso-routes';
+import { useSessione } from '@/hooks/use-sessione';
 
 function tornaAllaHome() {
   router.replace('/');
@@ -11,19 +12,22 @@ function tornaAllaHome() {
 
 export default function SquadraCuoreRoute() {
   const { origine } = useLocalSearchParams<{ origine?: string }>();
-  const daRegistrazione = origine === 'registrazione';
+  const { squadraCuoreDaScegliere, riprova } = useSessione();
+  const daRegistrazione = origine === 'registrazione' || squadraCuoreDaScegliere;
 
-  // dalla registrazione l'account esiste già: non si torna al passo 1
-  const esci = daRegistrazione
-    ? tornaAllaHome
-    : () => (router.canGoBack() ? router.back() : tornaAllaHome());
+  const tornaAlProfilo = () => (router.canGoBack() ? router.back() : tornaAllaHome());
+
+  function completaRegistrazione() {
+    riprova();
+    tornaAllaHome();
+  }
 
   return (
     <AccessoRoutes accesso="standard">
       <SceltaSquadraBoundary
         origine={daRegistrazione ? 'registrazione' : 'profilo'}
-        onIndietro={esci}
-        onSalvata={esci}
+        onIndietro={daRegistrazione ? undefined : tornaAlProfilo}
+        onSalvata={daRegistrazione ? completaRegistrazione : tornaAlProfilo}
       />
     </AccessoRoutes>
   );

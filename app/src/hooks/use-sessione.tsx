@@ -1,11 +1,16 @@
 import { createContext, useContext, useEffect, useState, type PropsWithChildren } from 'react';
 import type { Session } from '@supabase/supabase-js';
 
-import { leggiTipoAccount, type TipoAccount } from '@/account/dao/accessoDao';
+import { leggiProfiloAccesso, type TipoAccount } from '@/account/dao/accessoDao';
 
 type StatoSessione = 'caricamento' | 'ospite' | 'errore' | TipoAccount;
 
-type ValoreSessione = { stato: StatoSessione; utenteId?: string; riprova: () => void };
+type ValoreSessione = {
+  stato: StatoSessione;
+  utenteId?: string;
+  squadraCuoreDaScegliere?: boolean;
+  riprova: () => void;
+};
 
 const SessioneContext = createContext<ValoreSessione | null>(null);
 const caricaSupabase = () => import('@/lib/supabase');
@@ -15,7 +20,7 @@ export function SessioneProvider({
   caricaClient = caricaSupabase,
 }: PropsWithChildren<{ caricaClient?: typeof caricaSupabase }>) {
   const [sessione, impostaSessione] = useState<Session | null>();
-  const [tipo, impostaTipo] = useState<{ id: string; stato: TipoAccount | 'errore' }>();
+  const [tipo, impostaTipo] = useState<{ id: string; stato: TipoAccount | 'errore'; squadraCuoreDaScegliere?: boolean }>();
   const [tentativo, impostaTentativo] = useState(0);
   const id = sessione?.user.id;
 
@@ -51,8 +56,10 @@ export function SessioneProvider({
     if (!id) return;
 
     let attivo = true;
-    void leggiTipoAccount(id).then(
-      (stato) => { if (attivo) impostaTipo({ id, stato }); },
+    void leggiProfiloAccesso(id).then(
+      ({ tipo, squadraCuoreId }) => {
+        if (attivo) impostaTipo({ id, stato: tipo, squadraCuoreDaScegliere: tipo === 'standard' && squadraCuoreId === null });
+      },
       () => { if (attivo) impostaTipo({ id, stato: 'errore' }); },
     );
     return () => { attivo = false; };
@@ -67,7 +74,12 @@ export function SessioneProvider({
     impostaTentativo((numero) => numero + 1);
   }
 
-  return <SessioneContext.Provider value={{ stato, utenteId: id, riprova }}>{children}</SessioneContext.Provider>;
+  const squadraCuoreDaScegliere = stato === 'standard' && tipo?.squadraCuoreDaScegliere;
+  return (
+    <SessioneContext.Provider value={{ stato, utenteId: id, squadraCuoreDaScegliere, riprova }}>
+      {children}
+    </SessioneContext.Provider>
+  );
 }
 
 export function useSessione() {

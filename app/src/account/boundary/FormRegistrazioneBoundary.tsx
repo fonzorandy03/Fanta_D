@@ -1,4 +1,4 @@
-import { useRouter } from 'expo-router';
+import { Link, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -24,8 +24,8 @@ import {
 import { stili } from './formRegistrazione.stili';
 
 type Props = {
-  registra?: (dati: DatiRegistrazione) => Promise<EsitoRegistrazione>;
-  vaiAllaSceltaSquadra?: () => void;
+  registra: (dati: DatiRegistrazione) => Promise<EsitoRegistrazione>;
+  vaiAllaSceltaSquadra: () => void;
 };
 
 type DefinizioneCampo = {
@@ -49,7 +49,7 @@ const datiIniziali: DatiRegistrazione = {
   confermaPassword: '',
 };
 
-export default function FormRegistrazioneBoundary({ registra, vaiAllaSceltaSquadra }: Props = {}) {
+export default function FormRegistrazioneBoundary({ registra, vaiAllaSceltaSquadra }: Props) {
   const router = useRouter();
   const [dati, impostaDati] = useState(datiIniziali);
   const [erroriCampi, impostaErroriCampi] = useState<ErroriRegistrazione>({});
@@ -67,12 +67,7 @@ export default function FormRegistrazioneBoundary({ registra, vaiAllaSceltaSquad
     impostaErrore(undefined);
     if (Object.keys(errori).length > 0) return;
 
-    if (!registra || !vaiAllaSceltaSquadra) {
-      impostaErrore('La registrazione non è ancora disponibile.');
-      return;
-    }
-
-    invioInCorso.current = true;
+   invioInCorso.current = true;
     impostaInvio(true);
     try {
       const esito = await registra(dati);
@@ -154,9 +149,12 @@ export default function FormRegistrazioneBoundary({ registra, vaiAllaSceltaSquad
 
           <View style={stili.piede}>
             {attendeConferma && (
-              <Text accessibilityLiveRegion="polite" style={stili.nota}>
-                Controlla la tua email per confermare l’account.
-              </Text>
+              <>
+                <Text accessibilityLiveRegion="polite" style={stili.nota}>
+                  Conferma l’account tramite la tua email, poi accedi per scegliere la squadra del cuore.
+                </Text>
+                <Link href="/login" replace style={stili.linkAccesso}>Vai all’accesso</Link>
+              </>
             )}
             {errore && (
               <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={stili.testoErrore}>

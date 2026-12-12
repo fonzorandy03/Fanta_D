@@ -10,13 +10,13 @@ export async function accediConPassword(email: string, password: string) {
 
 export type TipoAccount = 'standard' | 'amministratore';
 
-export async function leggiTipoAccount(
+export async function leggiProfiloAccesso(
   idUtente: string,
   caricaClient: () => Promise<typeof import('@/lib/supabase')> = () => import('@/lib/supabase'),
-): Promise<TipoAccount> {
+): Promise<{ tipo: TipoAccount; squadraCuoreId: number | null }> {
   const { supabase } = await caricaClient();
   const { data, error } = await supabase.from('utente')
-    .select('tipo_account')
+    .select('tipo_account,squadra_cuore_id')
     .eq('id', idUtente)
     .single();
 
@@ -24,5 +24,5 @@ export async function leggiTipoAccount(
   if (data.tipo_account !== 'standard' && data.tipo_account !== 'amministratore') {
     throw new Error('Tipo di account non supportato');
   }
-  return data.tipo_account;
+  return { tipo: data.tipo_account, squadraCuoreId: data.squadra_cuore_id };
 }

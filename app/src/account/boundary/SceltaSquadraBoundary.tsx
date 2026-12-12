@@ -1,9 +1,11 @@
 // Schermata "Squadra del cuore" (mockup FD-MU-3, UC-FD-04, card US_FD_31):
 // elenco delle squadre di Serie D, una sola scelta, "Salva" in fondo.
 // Serve al passo 2 della registrazione e, con US_FD_13, al profilo.
+import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { AutenticazioneControl } from '@/account/control/AutenticazioneControl';
 import {
   GestioneSquadraControl,
   type EsitoSceltaSquadra,
@@ -75,6 +77,21 @@ export default function SceltaSquadraBoundary({ origine, onIndietro, onSalvata }
     }
   }
 
+  async function esci() {
+    if (invioInCorso.current) return;
+    invioInCorso.current = true;
+    impostaInvio(true);
+    impostaErrore(undefined);
+    try {
+      const esito = await AutenticazioneControl.esci();
+      if (esito.ok) router.replace('/login');
+      else impostaErrore(esito.errore);
+    } finally {
+      invioInCorso.current = false;
+      impostaInvio(false);
+    }
+  }
+
   function contenuto() {
     if (!caricamento) return <ActivityIndicator accessibilityLabel="Caricamento squadre" />;
 
@@ -129,12 +146,17 @@ export default function SceltaSquadraBoundary({ origine, onIndietro, onSalvata }
       }
       onIndietro={onIndietro}
       piede={
-        <PulsantePrincipale
-          etichetta="Salva"
-          caricamento={invio}
-          disabilitato={!caricamento?.ok}
-          onPress={salva}
-        />
+        <>
+          <PulsantePrincipale
+            etichetta="Salva"
+            caricamento={invio}
+            disabilitato={invio || !caricamento?.ok}
+            onPress={salva}
+          />
+          {origine === 'registrazione' && (
+            <PulsanteSecondario etichetta="Esci" tono="blu" disabilitato={invio} onPress={esci} />
+          )}
+        </>
       }>
       <RiquadroInfo>
         Scegliendo la squadra del cuore avrai il calendario delle sue partite in casa, per andarla a

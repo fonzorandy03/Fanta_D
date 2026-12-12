@@ -39,6 +39,7 @@ export const stili = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 8,
   },
+  linkAccesso: { color: '#1F5F99', textAlign: 'center', textDecorationLine: 'underline', fontWeight: '700' },
   inputErrore: { borderWidth: 1.5, borderColor: '#B3261E' },
   testoErrore: { color: '#B3261E', fontSize: 13, lineHeight: 18 },
   piede: { marginTop: 'auto', gap: 12, padding: 20, paddingTop: 24 },
