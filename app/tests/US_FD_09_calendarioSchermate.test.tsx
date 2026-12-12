@@ -29,7 +29,14 @@ jest.mock('expo-router', () => {
 });
 jest.mock('@/hooks/use-lega-corrente', () => ({ useLegaCorrente: () => ({ idLega: null }) }));
 jest.mock('@/leghe/control/ConsultazioneLegaControl', () => ({
-  ConsultazioneLegaControl: { consulta: jest.fn().mockResolvedValue({ ok: true, dati: [] }) },
+  ConsultazioneLegaControl: {
+    consulta: jest.fn().mockResolvedValue({ ok: true, dati: [] }),
+    consultaMieLeghe: jest.fn().mockResolvedValue({ ok: true, dati: [] }),
+  },
+}));
+// classifica e risultati della Home (US_FD_33) hanno i loro test
+jest.mock('@/leghe/control/DashboardHomeControl', () => ({
+  DashboardHomeControl: { caricaPosizione: jest.fn(), caricaGiornate: jest.fn() },
 }));
 jest.mock('@/account/control/GestioneProfiloControl', () => ({
   GestioneProfiloControl: { caricaProfilo: jest.fn().mockResolvedValue({ ok: true, dati: { nomeUtente: 'mario.rossi92' } }) },
@@ -106,6 +113,8 @@ beforeEach(() => {
   );
   jest.requireMock('@/leghe/control/ConsultazioneLegaControl').ConsultazioneLegaControl.consulta
     .mockResolvedValue({ ok: true, dati: [] });
+  jest.requireMock('@/leghe/control/ConsultazioneLegaControl').ConsultazioneLegaControl.consultaMieLeghe
+    .mockResolvedValue({ ok: true, dati: [] });
   jest.requireMock('@/account/control/GestioneProfiloControl').GestioneProfiloControl.caricaProfilo
     .mockResolvedValue({ ok: true, dati: { nomeUtente: 'mario.rossi92' } });
 });
@@ -113,57 +122,65 @@ afterEach(() => jest.useRealTimers());
 
 jest.setTimeout(15000);
 
+// Home con la grafica del mockup FD-MU-6 (card US_FD_33): la prossima partita
+// in casa è nell'intestazione ("Solofra VS Sarnese", data nell'etichetta) e il
+// calendario completo si apre dalla tessera "In casa"; la sezione "Partite in
+// casa" non è nella Home.
 const header = () => screen.getByTestId('prossima-partita-in-casa');
-const sezione = () => screen.getByTestId('sezione-partite-in-casa');
+const partitaInHeader = (casa: string, ospite: string) => within(header()).getByLabelText(`${casa} contro ${ospite}`);
+const INVITO_SQUADRA = 'Scegli la squadra del cuore ›';
+const NESSUNA_PARTITA = 'Nessuna partita in casa in programma';
 
 describe('Home (FD-MU-6)', () => {
-  test('mostra la prossima partita in casa nell’intestazione e l’elenco nella sezione', async () => {
+  test('mostra la prossima partita in casa nell’intestazione, senza la sezione del calendario', async () => {
     await render(<HomeBoundary />);
 
-    await waitFor(() => expect(within(header()).getByText('Solofra – Sarnese')).toBeTruthy());
-    expect(within(header()).getByText('DOM 22 NOV, 14:30 · In casa')).toBeTruthy();
-    expect(screen.getByText('Partite in casa')).toBeTruthy();
-    expect(within(sezione()).getByText('Solofra – Sarnese')).toBeTruthy();
-    expect(within(sezione()).getByText('dom 22 novembre · 14:30 · Giornata 12')).toBeTruthy();
-    expect(within(sezione()).getByText('Solofra – Cavese')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Apri il calendario' }).props.href).toBe('/partite-in-casa');
+    await waitFor(() => expect(partitaInHeader('Solofra', 'Sarnese')).toBeTruthy());
+    expect(within(header()).getByText('Prossima partita in casa · dom 22 nov, 14:30')).toBeTruthy();
+    // solo la prossima: le altre partite sono nel calendario completo
+    expect(screen.queryByLabelText('Solofra contro Cavese')).toBeNull();
+    expect(screen.queryByTestId('sezione-partite-in-casa')).toBeNull();
+    expect(screen.queryByText('Partite in casa')).toBeNull();
   });
 
-  test('squadra senza partite future → la sezione resta e lo dice', async () => {
+  test('squadra senza partite future → l’intestazione lo dice', async () => {
     squadraSalvata = MONTECORVO;
     await render(<HomeBoundary />);
 
-    const testo = 'Nessuna partita in casa in programma per Atletico Montecorvo';
-    await waitFor(() => expect(within(sezione()).getByText(testo)).toBeTruthy());
-    expect(within(header()).getByText(testo)).toBeTruthy();
-    expect(screen.getByText('Partite in casa')).toBeTruthy();
+    await waitFor(() => expect(within(header()).getByText(NESSUNA_PARTITA)).toBeTruthy());
+    expect(within(header()).getByText('Prossima partita in casa')).toBeTruthy();
   });
 
-  test('senza squadra del cuore → invito a sceglierla, sezione sempre presente', async () => {
+  test('senza squadra del cuore → invito a sceglierla', async () => {
     squadraSalvata = undefined;
     await render(<HomeBoundary />);
 
-    await waitFor(() => expect(within(sezione()).getByText(MESSAGGIO_SENZA_SQUADRA)).toBeTruthy());
-    expect(within(header()).getByText(MESSAGGIO_SENZA_SQUADRA)).toBeTruthy();
+    await waitFor(() => expect(within(header()).getByText(INVITO_SQUADRA)).toBeTruthy());
+    expect(within(header()).getByRole('link', { name: INVITO_SQUADRA }).props.href).toBe('/squadra-cuore');
   });
 
   test('errore di rete → messaggio e "Riprova" che ricarica', async () => {
     squadraCuore.mockRejectedValueOnce(new Error('rete assente'));
     await render(<HomeBoundary />);
 
-    await waitFor(() => expect(within(sezione()).getByText(MESSAGGIO_NON_DISPONIBILE)).toBeTruthy());
-    expect(screen.getByText('Partite in casa')).toBeTruthy();
+    await waitFor(() => expect(within(header()).getByText(MESSAGGIO_NON_DISPONIBILE)).toBeTruthy());
 
-    await fireEvent.press(within(sezione()).getByRole('button', { name: 'Riprova' }));
-    await waitFor(() => expect(within(sezione()).getByText('Solofra – Sarnese')).toBeTruthy());
+    await fireEvent.press(within(header()).getByRole('button', { name: 'Riprova' }));
+    await waitFor(() => expect(partitaInHeader('Solofra', 'Sarnese')).toBeTruthy());
   });
 
   test('la tessera "In casa" porta al calendario completo', async () => {
-    jest.requireMock('@/leghe/control/ConsultazioneLegaControl').ConsultazioneLegaControl.consulta
-      .mockResolvedValue({ ok: true, dati: [{ id: 'l1', nome: 'Lega Irpinia', presidente: false }] });
+    jest.requireMock('@/leghe/control/ConsultazioneLegaControl').ConsultazioneLegaControl.consultaMieLeghe
+      .mockResolvedValue({
+        ok: true,
+        dati: [{ id: 'l1', nome: 'Lega Irpinia', girone: 'Girone H', partecipanti: 3, presidente: false }],
+      });
+    const dashboard = jest.requireMock('@/leghe/control/DashboardHomeControl').DashboardHomeControl;
+    dashboard.caricaPosizione.mockResolvedValue({ stato: 'pronta', dati: null });
+    dashboard.caricaGiornate.mockResolvedValue({ stato: 'pronta', dati: { risultato: null, ultimi: [], giornataInCorso: null } });
     await render(<HomeBoundary />);
 
-    const tessera = await screen.findByRole('link', { name: 'In casa, Calendario partite' });
+    const tessera = await screen.findByRole('link', { name: 'In casa, Solofra' });
     expect(tessera.props.href).toBe('/partite-in-casa');
   });
 });
@@ -234,47 +251,44 @@ describe('il calendario segue la squadra del cuore attuale', () => {
   test('TC_1.5_2: prima scelta dopo la registrazione → la Home mostra le partite di quella squadra', async () => {
     squadraSalvata = undefined;
     await render(<Tab />);
-    await waitFor(() => expect(within(sezione()).getByText(MESSAGGIO_SENZA_SQUADRA)).toBeTruthy());
+    await waitFor(() => expect(within(header()).getByText(INVITO_SQUADRA)).toBeTruthy());
 
     await fireEvent.press(await screen.findByRole('radio', { name: 'Sarnese' }));
     await premiSalva();
 
-    await waitFor(() => expect(within(header()).getByText('Sarnese – Atletico Montecorvo')).toBeTruthy());
-    expect(within(sezione()).getByText('Sarnese – Atletico Montecorvo')).toBeTruthy();
-    expect(screen.queryByText(MESSAGGIO_SENZA_SQUADRA)).toBeNull();
+    await waitFor(() => expect(partitaInHeader('Sarnese', 'Atletico Montecorvo')).toBeTruthy());
+    expect(within(header()).getByText('Prossima partita in casa · dom 29 nov, 15:00')).toBeTruthy();
+    expect(screen.queryByText(INVITO_SQUADRA)).toBeNull();
   });
 
   test('TC_1.5_3 esteso: cambio Solofra → Sarnese dal Profilo, senza riavviare l’app', async () => {
     await render(<Tab />);
-    await waitFor(() => expect(within(header()).getByText('Solofra – Sarnese')).toBeTruthy());
+    await waitFor(() => expect(partitaInHeader('Solofra', 'Sarnese')).toBeTruthy());
 
     await fireEvent.press(await screen.findByRole('radio', { name: 'Sarnese' }));
     await premiSalva();
 
-    await waitFor(() => expect(within(header()).getByText('Sarnese – Atletico Montecorvo')).toBeTruthy());
+    await waitFor(() => expect(partitaInHeader('Sarnese', 'Atletico Montecorvo')).toBeTruthy());
     // mai un mix: nessuna partita della squadra di prima con il nome della nuova
-    expect(screen.queryByText('Solofra – Sarnese')).toBeNull();
-    expect(screen.queryByText('Solofra – Cavese')).toBeNull();
-    expect(screen.queryByText('Sarnese – Cavese')).toBeNull();
+    expect(screen.queryByLabelText('Solofra contro Sarnese')).toBeNull();
+    expect(screen.queryByLabelText('Solofra contro Cavese')).toBeNull();
+    expect(screen.queryByLabelText('Sarnese contro Cavese')).toBeNull();
   });
 
-  test('cambio verso una squadra senza partite future → la sezione resta e lo dice', async () => {
+  test('cambio verso una squadra senza partite future → l’intestazione lo dice', async () => {
     await render(<Tab />);
-    await waitFor(() => expect(within(header()).getByText('Solofra – Sarnese')).toBeTruthy());
+    await waitFor(() => expect(partitaInHeader('Solofra', 'Sarnese')).toBeTruthy());
 
     await fireEvent.press(await screen.findByRole('radio', { name: 'Atletico Montecorvo' }));
     await premiSalva();
 
-    await waitFor(() =>
-      expect(
-        within(sezione()).getByText('Nessuna partita in casa in programma per Atletico Montecorvo'),
-      ).toBeTruthy(),
-    );
+    await waitFor(() => expect(within(header()).getByText(NESSUNA_PARTITA)).toBeTruthy());
+    expect(screen.queryByLabelText('Solofra contro Sarnese')).toBeNull();
   });
 
   test('salvataggio fallito (5.a1) → il calendario resta quello di prima', async () => {
     await render(<Tab />);
-    await waitFor(() => expect(within(header()).getByText('Solofra – Sarnese')).toBeTruthy());
+    await waitFor(() => expect(partitaInHeader('Solofra', 'Sarnese')).toBeTruthy());
     const letture = prossime.mock.calls.length;
     salva.mockRejectedValueOnce(new Error('rete assente'));
 
@@ -282,11 +296,11 @@ describe('il calendario segue la squadra del cuore attuale', () => {
     await premiSalva();
 
     expect(await screen.findByText('Salvataggio non riuscito. Riprova più tardi.')).toBeTruthy();
-    expect(within(header()).getByText('Solofra – Sarnese')).toBeTruthy();
-    expect(within(sezione()).getByText('Solofra – Cavese')).toBeTruthy();
+    expect(partitaInHeader('Solofra', 'Sarnese')).toBeTruthy();
+    expect(within(header()).getByText('Prossima partita in casa · dom 22 nov, 14:30')).toBeTruthy();
     // nessuna rilettura del calendario: la squadra non è cambiata
     expect(prossime.mock.calls.length).toBe(letture);
-    expect(screen.queryByText('Sarnese – Atletico Montecorvo')).toBeNull();
+    expect(screen.queryByLabelText('Sarnese contro Atletico Montecorvo')).toBeNull();
   });
 
   test('una risposta in ritardo della squadra di prima non sostituisce quella nuova', async () => {
@@ -299,17 +313,17 @@ describe('il calendario segue la squadra del cuore attuale', () => {
     await waitFor(() => expect(prossime).toHaveBeenCalledTimes(1));
     await fireEvent.press(await screen.findByRole('radio', { name: 'Sarnese' }));
     await premiSalva();
-    await waitFor(() => expect(within(header()).getByText('Sarnese – Atletico Montecorvo')).toBeTruthy());
+    await waitFor(() => expect(partitaInHeader('Sarnese', 'Atletico Montecorvo')).toBeTruthy());
 
     await act(async () => rispondiVecchia(CALENDARIO[SOLOFRA]));
 
-    expect(within(header()).getByText('Sarnese – Atletico Montecorvo')).toBeTruthy();
-    expect(screen.queryByText('Solofra – Sarnese')).toBeNull();
+    expect(partitaInHeader('Sarnese', 'Atletico Montecorvo')).toBeTruthy();
+    expect(screen.queryByLabelText('Solofra contro Sarnese')).toBeNull();
   });
 
   test('la Home non in primo piano si aggiorna comunque dopo il cambio, al ritorno mostra la nuova squadra', async () => {
     const { rerender } = await render(<Tab />);
-    await waitFor(() => expect(within(header()).getByText('Solofra – Sarnese')).toBeTruthy());
+    await waitFor(() => expect(partitaInHeader('Solofra', 'Sarnese')).toBeTruthy());
 
     mockInPrimoPiano = false;
     await rerender(<Tab />);
@@ -318,7 +332,7 @@ describe('il calendario segue la squadra del cuore attuale', () => {
 
     mockInPrimoPiano = true;
     await rerender(<Tab />);
-    await waitFor(() => expect(within(header()).getByText('Sarnese – Atletico Montecorvo')).toBeTruthy());
-    expect(screen.queryByText('Solofra – Sarnese')).toBeNull();
+    await waitFor(() => expect(partitaInHeader('Sarnese', 'Atletico Montecorvo')).toBeTruthy());
+    expect(screen.queryByLabelText('Solofra contro Sarnese')).toBeNull();
   });
 });
