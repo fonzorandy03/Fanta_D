@@ -30,3 +30,17 @@ export async function leggiUtenti(pagina: number): Promise<{ utenti: UtenteRegis
     altre: data.length > UTENTI_PER_PAGINA,
   };
 }
+
+export async function eliminaUtente(idUtente: string): Promise<void> {
+  const { supabase } = await import('@/lib/supabase');
+  const { data, error } = await supabase.functions.invoke<{ ok?: boolean }>('admin', {
+    body: { idUtente },
+  });
+
+  if (error) {
+    const risposta = 'context' in error ? error.context as Response | undefined : undefined;
+    const esito = await risposta?.json().catch(() => undefined) as { codice?: string } | undefined;
+    throw new Error(esito?.codice ?? 'eliminazione_fallita');
+  }
+  if (data?.ok !== true) throw new Error('eliminazione_fallita');
+}
